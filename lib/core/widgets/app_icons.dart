@@ -479,6 +479,7 @@ class IconTile extends StatelessWidget {
         child: ClaySurface(
           borderRadius: BorderRadius.circular(size * 0.36),
           depth: 0.48,
+          sculpt: false,
           color: Color.alphaBlend(
             color.withValues(alpha: c.dark ? 0.24 : 0.18),
             c.c1,

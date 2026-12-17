@@ -64,26 +64,15 @@ class AppCard extends StatelessWidget {
 
     Widget content;
     if (dashed) {
-      final dashedFill = s.isGlass
-          ? GlassBlur(
-              borderRadius: borderRadius,
-              child: Container(
-                padding: padding,
-                decoration: BoxDecoration(
-                  color: color ?? c.c1,
-                  borderRadius: borderRadius,
-                ),
-                child: child,
-              ),
-            )
-          : Container(
-              padding: padding,
-              decoration: BoxDecoration(
-                color: color ?? c.c1,
-                borderRadius: borderRadius,
-              ),
-              child: child,
-            );
+      final dashedFill = Container(
+        padding: padding,
+        decoration: BoxDecoration(
+          color: color ?? c.c1,
+          gradient: s.isGlass && gradient == null ? c.cardGradient : null,
+          borderRadius: borderRadius,
+        ),
+        child: child,
+      );
       content = CustomPaint(
         painter: DashedRoundedBorderPainter(
           color: s.isNeobrutalism
@@ -105,6 +94,7 @@ class AppCard extends StatelessWidget {
         borderWidth: s.borderWidth,
         shadows: shadowList,
         clip: clip,
+        blur: false,
         child: child,
       );
     } else if (s.isClay) {
@@ -268,6 +258,7 @@ class GlowCard extends StatelessWidget {
           borderRadius: borderRadius,
           borderWidth: s.borderWidth,
           shadows: s.cardShadow,
+          blur: true,
           child: Stack(
             children: [
               Positioned.fill(

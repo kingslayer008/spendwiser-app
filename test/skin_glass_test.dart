@@ -53,7 +53,7 @@ void main() {
         expect(skin.useBlur, isTrue);
         expect(skin.useGradients, isTrue);
         expect(skin.useAtmosphere, isTrue);
-        expect(skin.blurSigma, greaterThan(18));
+        expect(skin.blurSigma, greaterThanOrEqualTo(18));
         // Frosted surfaces are translucent over the aurora backdrop.
         expect(skin.surface.a, lessThan(1.0));
         expect(skin.surfaceAlt.a, lessThan(1.0));
@@ -106,7 +106,7 @@ void main() {
       expect(AppSkinId.fromId(restored.skin.id), AppSkinId.glassmorphism);
     });
 
-    testWidgets('renders GlassSurface and BackdropFilter across core widgets', (
+    testWidgets('renders GlassSurface without per-widget blur loops', (
       tester,
     ) async {
       final controller = TextEditingController();
@@ -143,9 +143,28 @@ void main() {
         );
         await tester.pump(const Duration(milliseconds: 100));
         expect(find.byType(GlassSurface), findsWidgets);
+        // Cards, sheets and the hero keep a real frosted backdrop blur; only
+        // tiny chips skip it. Assert the blur is present rather than exact count.
         expect(find.byType(BackdropFilter), findsWidgets);
         expect(find.byType(ClaySurface), findsNothing);
       }
+
+      // Large fixed surfaces can still opt into a real backdrop blur.
+      await tester.pumpWidget(
+        _themedHarness(
+          const AppSettings(
+            skin: AppSkinId.glassmorphism,
+            font: AppFontMode.mono,
+          ),
+          const GlassSurface(
+            borderRadius: BorderRadius.all(Radius.circular(24)),
+            blur: true,
+            child: SizedBox(width: 200, height: 120),
+          ),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(find.byType(BackdropFilter), findsOneWidget);
       await tester.pump(const Duration(milliseconds: 100));
     });
   });

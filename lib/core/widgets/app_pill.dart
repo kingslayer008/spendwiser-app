@@ -116,6 +116,7 @@ class AppPill extends StatelessWidget {
         depth: active ? 0.72 : 0.54,
         color: clayBase,
         gradient: activeGradient,
+        sculpt: false,
         shadows: [
           BoxShadow(
             color: active
@@ -135,6 +136,7 @@ class AppPill extends StatelessWidget {
         tint: color?.withValues(alpha: c.dark ? 0.22 : 0.16),
         showTopGlint: false,
         borderWidth: 1.0,
+        blur: false,
         child: row,
       );
     } else {

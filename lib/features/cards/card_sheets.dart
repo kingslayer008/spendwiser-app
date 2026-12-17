@@ -581,10 +581,17 @@ class _PaymentActionSheet extends StatelessWidget {
         borderRadius: radius,
         tint: c.dark ? const Color(0x9E0D1433) : const Color(0xCCF6F8FF),
         shadows: s.cardShadow,
+        blur: true,
+        clip: true,
         child: body,
       );
     } else if (s.isClay) {
-      sheet = ClaySurface(borderRadius: radius, depth: 0.95, child: body);
+      sheet = ClaySurface(
+        borderRadius: radius,
+        depth: 0.95,
+        clip: true,
+        child: body,
+      );
     } else {
       sheet = Container(
         decoration: BoxDecoration(

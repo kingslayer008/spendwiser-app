@@ -5,10 +5,14 @@ import '../theme/app_colors.dart';
 /// Authentic 3D Claymorphism surface with:
 /// - soft floating outer drop shadow,
 /// - silky matte curved surface gradient,
-/// - true inset top-left light highlight and inset bottom-right depth cushion.
+/// - inset top-left light highlight and inset bottom-right depth cushion.
 ///
 /// Set [recessed] to `true` for pressed-in clay wells (inputs, toggle tracks,
 /// segmented control troughs) where the shadow flips to top-left inner shade.
+///
+/// [sculpt] selects the full blurred inset sculpting (cards, sheets, hero
+/// surfaces). Small chips and pills pass `false` and use a lighter bevel, which
+/// is visually indistinguishable at that size and far cheaper to paint.
 class ClaySurface extends StatelessWidget {
   const ClaySurface({
     super.key,
@@ -20,8 +24,9 @@ class ClaySurface extends StatelessWidget {
     this.depth = 1.0,
     this.recessed = false,
     this.shadows,
-    this.clip = true,
+    this.clip = false,
     this.border,
+    this.sculpt = true,
   });
 
   final BorderRadius borderRadius;
@@ -40,6 +45,9 @@ class ClaySurface extends StatelessWidget {
   final List<BoxShadow>? shadows;
   final bool clip;
   final Border? border;
+
+  /// Full blurred inset sculpting. Turn off only for tiny surfaces.
+  final bool sculpt;
 
   @override
   Widget build(BuildContext context) {
@@ -101,17 +109,6 @@ class ClaySurface extends StatelessWidget {
                       ],
               ));
 
-    final highlightColor = dark
-        ? Colors.white.withValues(alpha: recessed ? 0.08 : 0.16)
-        : Colors.white.withValues(alpha: recessed ? 0.72 : 0.92);
-
-    final shadeColor = dark
-        ? Colors.black.withValues(alpha: recessed ? 0.58 : 0.52)
-        : Color.alphaBlend(
-            const Color(0xFF7A66B2).withValues(alpha: recessed ? 0.32 : 0.34),
-            base.withValues(alpha: 0.35),
-          ).withValues(alpha: recessed ? 0.34 : 0.40);
-
     final outerShadows =
         shadows ??
         (recessed
@@ -127,43 +124,66 @@ class ClaySurface extends StatelessWidget {
                 ),
               ]);
 
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        gradient: fillGradient,
-        borderRadius: borderRadius,
-        border:
-            border ??
-            Border.all(
-              color: dark
-                  ? Colors.white.withValues(alpha: recessed ? 0.05 : 0.07)
-                  : Colors.white.withValues(alpha: recessed ? 0.35 : 0.65),
-              width: 0.8,
-            ),
-        boxShadow: outerShadows,
-      ),
-      child: ClipRRect(
-        borderRadius: borderRadius,
-        clipBehavior: clip ? Clip.antiAlias : Clip.hardEdge,
-        child: CustomPaint(
-          foregroundPainter: _ClayInsetShadowPainter(
-            borderRadius: borderRadius,
-            highlightColor: highlightColor,
-            shadeColor: shadeColor,
-            depth: depth,
-            recessed: recessed,
+    final content = padding == null
+        ? child
+        : Padding(padding: padding!, child: child);
+
+    return RepaintBoundary(
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          gradient: fillGradient,
+          borderRadius: borderRadius,
+          border:
+              border ??
+              Border.all(
+                color: dark
+                    ? Colors.white.withValues(alpha: recessed ? 0.05 : 0.10)
+                    : Colors.white.withValues(alpha: recessed ? 0.35 : 0.72),
+                width: 0.8,
+              ),
+          boxShadow: outerShadows,
+        ),
+        child: ClipRRect(
+          borderRadius: borderRadius,
+          clipBehavior: clip ? Clip.antiAlias : Clip.hardEdge,
+          child: CustomPaint(
+            foregroundPainter: sculpt
+                ? _ClayInsetShadowPainter(
+                    borderRadius: borderRadius,
+                    highlightColor: dark
+                        ? Colors.white.withValues(
+                            alpha: recessed ? 0.08 : 0.16,
+                          )
+                        : Colors.white.withValues(
+                            alpha: recessed ? 0.72 : 0.92,
+                          ),
+                    shadeColor: dark
+                        ? Colors.black.withValues(alpha: recessed ? 0.58 : 0.52)
+                        : Color.alphaBlend(
+                            const Color(
+                              0xFF7A66B2,
+                            ).withValues(alpha: recessed ? 0.32 : 0.34),
+                            base.withValues(alpha: 0.35),
+                          ).withValues(alpha: recessed ? 0.34 : 0.40),
+                    depth: depth,
+                    recessed: recessed,
+                  )
+                : _ClayBevelPainter(
+                    borderRadius: borderRadius,
+                    dark: dark,
+                    recessed: recessed,
+                  ),
+            child: content,
           ),
-          child: padding == null
-              ? child
-              : Padding(padding: padding!, child: child),
         ),
       ),
     );
   }
 }
 
-/// Paints mathematically exact CSS-equivalent `box-shadow: inset` highlights
-/// and depth shadows inside a clipped rounded rectangle using an even-odd
-/// inverse cutout + Gaussian blur.
+/// Paints CSS-equivalent `box-shadow: inset` highlights and depth shadows
+/// inside a clipped rounded rectangle using an even-odd inverse cutout and a
+/// Gaussian blur.
 class _ClayInsetShadowPainter extends CustomPainter {
   const _ClayInsetShadowPainter({
     required this.borderRadius,
@@ -186,8 +206,12 @@ class _ClayInsetShadowPainter extends CustomPainter {
     final rrect = borderRadius.toRRect(rect);
 
     final d = depth.clamp(0.4, 1.5);
-    final hiOffset = recessed ? Offset(-3.5 * d, -3.5 * d) : Offset(5.0 * d, 5.0 * d);
-    final shOffset = recessed ? Offset(4.0 * d, 4.0 * d) : Offset(-5.5 * d, -6.0 * d);
+    final hiOffset = recessed
+        ? Offset(-3.5 * d, -3.5 * d)
+        : Offset(5.0 * d, 5.0 * d);
+    final shOffset = recessed
+        ? Offset(4.0 * d, 4.0 * d)
+        : Offset(-5.5 * d, -6.0 * d);
     final hiSigma = (recessed ? 4.0 : 5.5) * d;
     final shSigma = (recessed ? 5.0 : 7.0) * d;
 
@@ -207,7 +231,7 @@ class _ClayInsetShadowPainter extends CustomPainter {
     canvas.save();
     canvas.clipRRect(rrect);
 
-    // 1. Inner depth cushion (bottom-right when raised, top-left when recessed)
+    // Inner depth cushion (bottom-right when raised, top-left when recessed).
     canvas.save();
     canvas.translate(shOffset.dx, shOffset.dy);
     canvas.drawPath(
@@ -218,7 +242,7 @@ class _ClayInsetShadowPainter extends CustomPainter {
     );
     canvas.restore();
 
-    // 2. Inner specular clay highlight (top-left when raised, bottom-right when recessed)
+    // Inner specular clay highlight (top-left when raised).
     canvas.save();
     canvas.translate(hiOffset.dx, hiOffset.dy);
     canvas.drawPath(
@@ -238,5 +262,67 @@ class _ClayInsetShadowPainter extends CustomPainter {
       oldDelegate.highlightColor != highlightColor ||
       oldDelegate.shadeColor != shadeColor ||
       oldDelegate.depth != depth ||
+      oldDelegate.recessed != recessed;
+}
+
+/// Lightweight bevel for small clay pieces: a bright top-left lip and a
+/// bottom-right cushion drawn as plain gradient strokes (no blur filters).
+class _ClayBevelPainter extends CustomPainter {
+  const _ClayBevelPainter({
+    required this.borderRadius,
+    required this.dark,
+    required this.recessed,
+  });
+
+  final BorderRadius borderRadius;
+  final bool dark;
+  final bool recessed;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (size.isEmpty) return;
+    final rect = Offset.zero & size;
+    final outer = borderRadius.toRRect(rect).deflate(0.8);
+    final inner = borderRadius.toRRect(rect).deflate(2.2);
+
+    final hiBegin = recessed ? Alignment.bottomRight : Alignment.topLeft;
+    final shadeBegin = recessed ? Alignment.topLeft : Alignment.bottomRight;
+    final hiColor = dark
+        ? Colors.white.withValues(alpha: recessed ? 0.18 : 0.32)
+        : Colors.white.withValues(alpha: recessed ? 0.55 : 0.95);
+    final shadeColor = dark
+        ? Colors.black.withValues(alpha: recessed ? 0.36 : 0.30)
+        : const Color(0xFF6E5CA6).withValues(alpha: recessed ? 0.26 : 0.22);
+
+    canvas.drawRRect(
+      inner,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.2
+        ..shader = LinearGradient(
+          begin: shadeBegin,
+          end: Alignment.center,
+          colors: [shadeColor, shadeColor.withValues(alpha: 0)],
+          stops: const [0, 0.55],
+        ).createShader(rect),
+    );
+    canvas.drawRRect(
+      outer,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.3
+        ..shader = LinearGradient(
+          begin: hiBegin,
+          end: Alignment.center,
+          colors: [hiColor, hiColor.withValues(alpha: 0)],
+          stops: const [0, 0.55],
+        ).createShader(rect),
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant _ClayBevelPainter oldDelegate) =>
+      oldDelegate.borderRadius != borderRadius ||
+      oldDelegate.dark != dark ||
       oldDelegate.recessed != recessed;
 }

@@ -357,6 +357,7 @@ class _OrbLauncherState extends ConsumerState<OrbLauncher>
           borderRadius: BorderRadius.circular(20),
           padding: const EdgeInsets.symmetric(horizontal: 16),
           showTopGlint: false,
+          blur: false,
           child: row,
         ),
       );
@@ -678,6 +679,7 @@ class _OrbLauncherState extends ConsumerState<OrbLauncher>
           depth: current ? 0.98 : 0.80,
           color: current ? s.primary : c.c1,
           gradient: current ? c.accentGradient : null,
+          sculpt: false,
           child: tileBody,
         ),
       );
@@ -690,6 +692,7 @@ class _OrbLauncherState extends ConsumerState<OrbLauncher>
           padding: tilePadding,
           showTopGlint: featured,
           shadows: s.cardShadow,
+          blur: false,
           child: tileBody,
         ),
       );

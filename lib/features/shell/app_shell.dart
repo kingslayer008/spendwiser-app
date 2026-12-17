@@ -739,6 +739,7 @@ class _BottomNavBar extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 6),
           shadows: s.navShadow,
           showTopGlint: true,
+          blur: true,
           child: navStack,
         ),
       );

@@ -185,6 +185,7 @@ class EmptyState extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 8),
         child: GlassSurface(
           borderRadius: BorderRadius.circular(s.cardRadius),
+          blur: false,
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 28),
           shadows: s.cardShadow,
           child: Center(child: content),
@@ -294,6 +295,7 @@ class MetricTile extends StatelessWidget {
         padding: padding,
         tint: backgroundColor,
         showTopGlint: false,
+        blur: false,
         shadows: [
           BoxShadow(
             color: s.shadowColor.withValues(alpha: c.dark ? 0.25 : 0.08),

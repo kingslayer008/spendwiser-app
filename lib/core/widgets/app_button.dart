@@ -134,6 +134,7 @@ class AppButton extends StatelessWidget {
           padding: padding,
           tint: color?.withValues(alpha: c.dark ? 0.22 : 0.18),
           showTopGlint: false,
+          blur: false,
           child: row,
         ),
       );

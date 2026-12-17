@@ -403,6 +403,7 @@ class _BillCard extends StatelessWidget {
         width: 124,
         child: GlassSurface(
           borderRadius: BorderRadius.circular(s.tileRadius),
+          blur: false,
           padding: const EdgeInsets.all(12),
           showTopGlint: false,
           shadows: [
@@ -617,6 +618,7 @@ class _StreakBadgeChip extends StatelessWidget {
     if (s.isGlass) {
       return GlassSurface(
         borderRadius: BorderRadius.circular(16),
+        blur: false,
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
         showTopGlint: false,
         child: row,

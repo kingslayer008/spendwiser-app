@@ -89,6 +89,7 @@ class _NavButton extends StatelessWidget {
         height: 34,
         child: GlassSurface(
           borderRadius: BorderRadius.circular(99),
+          blur: false,
           showTopGlint: false,
           borderWidth: 1.0,
           child: glyph,

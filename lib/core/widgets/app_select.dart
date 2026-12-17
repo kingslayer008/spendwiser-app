@@ -389,6 +389,8 @@ class _AppSelectState<T> extends State<AppSelect<T>>
           borderRadius: menuRadius,
           tint: c.dark ? const Color(0x9E0D1433) : const Color(0xCCF4F7FF),
           shadows: s.cardShadow,
+          blur: true,
+          clip: true,
           child: scrollList,
         ),
       );

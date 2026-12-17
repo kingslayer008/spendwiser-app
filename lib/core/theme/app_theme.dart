@@ -114,7 +114,9 @@ abstract final class AppTheme {
         shape: const RoundedRectangleBorder(),
       ),
       dialogTheme: DialogThemeData(
-        backgroundColor: spend.c1,
+        backgroundColor: skin.isGlass
+            ? (dark ? const Color(0xF20D1638) : const Color(0xF7FFFFFF))
+            : spend.c1,
         surfaceTintColor: Colors.transparent,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(skin.dialogRadius),

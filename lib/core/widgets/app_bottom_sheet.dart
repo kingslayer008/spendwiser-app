@@ -98,6 +98,7 @@ class AppBottomSheet extends StatelessWidget {
           borderRadius: radius,
           depth: 1.05,
           shadows: s.cardShadow,
+          clip: true,
           child: innerBody,
         ),
       );
@@ -110,6 +111,8 @@ class AppBottomSheet extends StatelessWidget {
           borderRadius: radius,
           tint: c.dark ? const Color(0x9E0D1433) : const Color(0xCCF6F8FF),
           shadows: s.cardShadow,
+          blur: true,
+          clip: true,
           child: innerBody,
         ),
       );

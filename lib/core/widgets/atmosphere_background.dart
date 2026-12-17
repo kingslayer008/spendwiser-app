@@ -30,6 +30,7 @@ class _AtmosphereBackgroundState extends State<AtmosphereBackground>
   late final AnimationController _color;
   late Color _fromTint;
   late Color _toTint;
+  bool _animating = false;
 
   @override
   void initState() {
@@ -39,7 +40,7 @@ class _AtmosphereBackgroundState extends State<AtmosphereBackground>
     _drift = AnimationController(
       vsync: this,
       duration: const Duration(seconds: 16),
-    )..repeat(reverse: true);
+    );
     _color = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 1200),
@@ -48,12 +49,29 @@ class _AtmosphereBackgroundState extends State<AtmosphereBackground>
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final s = context.skin;
+    // Glass and clay use a frozen, cached backdrop: animating the colour field
+    // under frosted surfaces and heavy clay shadows forces a full-screen
+    // repaint every frame and makes scrolling feel sluggish.
+    final shouldAnimate = s.useAtmosphere && !s.isGlass && !s.isClay;
+    if (shouldAnimate == _animating) return;
+    _animating = shouldAnimate;
+    if (shouldAnimate) {
+      _drift.repeat(reverse: true);
+    } else {
+      _drift.stop();
+    }
+  }
+
+  @override
   void didUpdateWidget(covariant AtmosphereBackground oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.tint != widget.tint) {
       _fromTint = _currentTint;
       _toTint = widget.tint;
-      _color.forward(from: 0);
+      if (_animating) _color.forward(from: 0);
     }
   }
 
@@ -73,6 +91,32 @@ class _AtmosphereBackgroundState extends State<AtmosphereBackground>
     final s = context.skin;
     if (!s.useAtmosphere) {
       return ColoredBox(color: s.canvas, child: widget.child);
+    }
+    if (s.isGlass || s.isClay) {
+      return Stack(
+        children: [
+          Positioned.fill(child: ColoredBox(color: c.bg)),
+          Positioned.fill(
+            child: RepaintBoundary(
+              child: CustomPaint(
+                painter: _AtmospherePainter(
+                  tint: widget.tint,
+                  base: c.bg,
+                  dark: c.dark,
+                  phase: 0.35,
+                  glass: s.isGlass,
+                  clay: s.isClay,
+                ),
+              ),
+            ),
+          ),
+          if (!s.isClay)
+            const Positioned.fill(
+              child: RepaintBoundary(child: _NoiseOverlay()),
+            ),
+          widget.child,
+        ],
+      );
     }
     return AnimatedBuilder(
       animation: Listenable.merge([_drift, _color]),

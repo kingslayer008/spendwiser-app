@@ -145,6 +145,7 @@ class _SubscriptionHeroCard extends StatelessWidget {
             spreadRadius: -4,
           ),
         ],
+        blur: true,
         child: content,
       );
     }

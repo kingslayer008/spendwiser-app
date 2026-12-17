@@ -52,7 +52,8 @@ class GlassSurface extends StatelessWidget {
     this.sigma,
     this.shadows,
     this.showTopGlint = true,
-    this.clip = true,
+    this.clip = false,
+    this.blur = true,
   });
 
   final BorderRadius borderRadius;
@@ -66,26 +67,61 @@ class GlassSurface extends StatelessWidget {
   final bool showTopGlint;
   final bool clip;
 
+  /// Enables a real [BackdropFilter] (on by default for frosted depth). Pass
+  /// `false` only for tiny chips where the blur is not perceptible.
+  final bool blur;
+
   @override
   Widget build(BuildContext context) {
     final c = context.spend;
     final dark = c.dark;
 
-    final fillGradient =
-        gradient ??
-        (tint != null
-            ? LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  Color.alphaBlend(
-                    Colors.white.withValues(alpha: dark ? 0.14 : 0.44),
-                    tint!,
-                  ),
+    final Gradient fillGradient;
+    if (gradient != null) {
+      fillGradient = gradient!;
+    } else if (blur) {
+      // Blurred surfaces keep the thin refracted tint tuned for BackdropFilter.
+      fillGradient = tint != null
+          ? LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [
+                Color.alphaBlend(
+                  Colors.white.withValues(alpha: dark ? 0.14 : 0.44),
                   tint!,
-                ],
-              )
-            : c.cardGradient);
+                ),
+                tint!,
+              ],
+            )
+          : c.cardGradient;
+    } else {
+      // Without a live BackdropFilter the low-alpha glass pane would let too
+      // much unfiltered aurora through, hurting legibility and the frosted
+      // feel. Composite it over a soft frosted base instead.
+      final frostBase = dark
+          ? const Color(0xC20D1638)
+          : const Color(0xD9FFFFFF);
+      final effectiveTint = tint != null
+          ? Color.alphaBlend(tint!, frostBase)
+          : frostBase;
+      final highlightAlpha = dark ? 0.14 : 0.44;
+      fillGradient = LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        stops: const [0, 0.55, 1],
+        colors: [
+          Color.alphaBlend(
+            Colors.white.withValues(alpha: highlightAlpha),
+            effectiveTint,
+          ),
+          effectiveTint,
+          Color.alphaBlend(
+            Colors.black.withValues(alpha: dark ? 0.10 : 0.03),
+            effectiveTint,
+          ),
+        ],
+      );
+    }
 
     final body = CustomPaint(
       foregroundPainter: _GlassSpecularBorderPainter(
@@ -105,20 +141,25 @@ class GlassSurface extends StatelessWidget {
       ),
     );
 
-    final blurred = GlassBlur(
-      borderRadius: borderRadius,
-      sigma: sigma,
-      child: body,
-    );
+    final blurred = blur
+        ? GlassBlur(
+            borderRadius: borderRadius,
+            sigma: sigma,
+            child: body,
+          )
+        : body;
 
-    if (shadows == null || shadows!.isEmpty) return blurred;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        borderRadius: borderRadius,
-        boxShadow: shadows,
-      ),
-      child: blurred,
-    );
+    Widget surface = blurred;
+    if (shadows != null && shadows!.isNotEmpty) {
+      surface = DecoratedBox(
+        decoration: BoxDecoration(
+          borderRadius: borderRadius,
+          boxShadow: shadows,
+        ),
+        child: blurred,
+      );
+    }
+    return RepaintBoundary(child: surface);
   }
 }
 

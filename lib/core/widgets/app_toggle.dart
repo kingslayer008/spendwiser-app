@@ -72,6 +72,7 @@ class AppToggle extends StatelessWidget {
             recessed: !value,
             depth: 0.55,
             color: value ? c.ac : c.c2,
+            sculpt: false,
             gradient: value ? c.accentGradient : null,
             padding: const EdgeInsets.all(3),
             shadows: value
