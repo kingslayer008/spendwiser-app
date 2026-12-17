@@ -8,7 +8,7 @@ Spendwiser's visual layer is powered by a **token-driven, swappable skin system*
 
 ```text
 AppSettings (Hive 'settingsJson' + Firestore)
-  └─ skin: AppSkinId (classic | neobrutalism)
+  └─ skin: AppSkinId (classic | neobrutalism | glassmorphism | claymorphism)
   └─ theme: AppThemeMode (dark | light)
   └─ accent: Color
   └─ font: AppFontMode (dmSans | serif | mono)
@@ -36,9 +36,11 @@ Widgets & CustomPainters
 
 | File | Responsibility |
 | :--- | :--- |
-| `lib/core/theme/skin/app_skin.dart` | `AppSkinId` enum (`classic`, `neobrutalism`), labels, subtitles, and 4-color preview swatches. |
+| `lib/core/theme/skin/app_skin.dart` | `AppSkinId` enum (`classic`, `neobrutalism`, `glassmorphism`, `claymorphism`), labels, subtitles, and 4-color preview swatches. |
 | `lib/core/theme/skin/spend_skin.dart` | `SpendSkin` `ThemeExtension` (all visual tokens + helper methods) and `context.skin` extension. |
 | `lib/core/theme/skin/skin_registry.dart` | `SkinRegistry.resolve(...)` factory building each skin for both Light and Dark modes. |
+| `lib/core/widgets/glass_blur.dart` | `GlassBlur` & `GlassSurface` (backdrop blur, translucent frost gradient, directional specular rim border, and top glint). |
+| `lib/core/widgets/clay_surface.dart` | `ClaySurface` (outer drop shadow, spherical matte gradient, and true CSS-equivalent inset highlight/depth painter for raised & recessed clay wells). |
 | `lib/core/theme/app_colors.dart` | `AppColors` constants + `SpendColors.fromSkin(SpendSkin)` bridge (`context.spend`). |
 | `lib/core/theme/app_typography.dart` | `AppTypography` with `skinId` + `fontMode` resolution (`InstrumentSerif`, `DMSans`, `BricolageGrotesque`, `monospace`). |
 | `lib/core/theme/app_theme.dart` | `AppTheme.build(AppSettings)` wiring `SpendSkin` and `SpendColors` into `ThemeData`. |
@@ -88,17 +90,17 @@ Every widget and custom painter reads from `final s = context.skin;` (and `final
 
 ## 4. Built-in Skins Comparison
 
-| Aspect | Classic (`AppSkinId.classic`) | Neobrutalism (`AppSkinId.neobrutalism`) |
-| :--- | :--- | :--- |
-| **Canvas (Light / Dark)** | `#F3F0E9` Paper / `#09090B` Obsidian | `#ECE8FF` Lilac Paper / `#14110F` Deep Ink |
-| **Surfaces** | Glass gradients + hairline `1px` borders | Flat white / `#211C28` + `3px` solid borders |
-| **Shadows** | Soft diffused `BoxShadow` (blur 26–36) | Hard `(4, 4)` offset shadow (`blurRadius: 0`) |
-| **Bento Palette** | Neutral / subtle accent glow | Yellow `#FFE14D`, Pink `#FF8FB8`, Mint `#7BE0B0`, Blue `#7FB5FF`, Orange `#FF9A4A` |
-| **Typography** | `InstrumentSerif` + `DMSans` | `BricolageGrotesque` (bold/extrabold numbers & headings) |
-| **Radii** | `22px` cards, `28px` heroes, `30px` sheets | `16px` cards/heroes, `22px` sheets, `99px` pills |
-| **Press Physics** | `AnimatedScale(0.97)` | Translates `(+3, +3)` into hard shadow |
-| **Backdrop & Blur** | Drifting radial `AtmosphereBackground` + `BackdropFilter` | Flat solid canvas, zero blur, zero gradients |
-| **Charts** | Gradient bars, blurred glow line | Flat saturated bars with `2.5px` ink outlines |
+| Aspect | Classic (`classic`) | Neobrutalism (`neobrutalism`) | Glass (`glassmorphism`) | Clay (`claymorphism`) |
+| :--- | :--- | :--- | :--- | :--- |
+| **Canvas (Light / Dark)** | `#F3F0E9` / `#09090B` | `#ECE8FF` / `#14110F` | `#EBF0FF` / `#050816` | `#ECE4FA` / `#19162D` |
+| **Surfaces** | Soft gradients + `1px` borders | Flat white / `#211C28` + `3px` ink borders | Low-opacity frosted `GlassSurface` + directional specular rim | Opaque matte `ClaySurface` + true inset highlight & inner depth cushion |
+| **Shadows** | Soft diffused `BoxShadow` (blur 26–36) | Hard `(4, 4)` offset shadow (`blurRadius: 0`) | Ambient lift shadow beneath blurred glass | Soft tinted drop shadow + dual clipped `evenOdd` inset shadows |
+| **Bento Palette** | Neutral / subtle accent glow | Yellow, Pink, Mint, Blue, Orange | Neutral frosted / accent glow | Matte pastel / candy primary |
+| **Typography** | `InstrumentSerif` + `DMSans` | `BricolageGrotesque` (bold/extrabold) | `DMSans` (w600 headings) | `BricolageGrotesque` (rounded w700 headings) |
+| **Radii** | `22px` cards, `28px` heroes | `16px` cards/heroes, `22px` sheets | `26px` cards, `32px` heroes, `34px` sheets | `30px` cards, `36px` heroes, `38px` sheets |
+| **Press Physics** | `AnimatedScale(0.97)` | Translates `(+3, +3)` into hard shadow | `AnimatedScale(0.97)` | Tactile springy squish (`easeOutBack`) |
+| **Backdrop & Blur** | Drifting radial `AtmosphereBackground` + `BackdropFilter` | Flat solid canvas, zero blur, zero gradients | Luminous multi-orb aurora + `BackdropFilter(sigma: 28)` | Silky pastel clay studio (no noise grain), zero blur |
+| **Charts** | Gradient bars, blurred glow line | Flat saturated bars with `2.5px` ink outlines | Gradient bars, blurred glow line | Rounded soft gradient bars (`10px` radius) |
 
 ---
 

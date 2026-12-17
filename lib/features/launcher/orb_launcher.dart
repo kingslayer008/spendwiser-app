@@ -12,6 +12,8 @@ import '../../core/theme/skin/spend_skin.dart';
 import '../../core/utils/currency_formatter.dart';
 import '../../core/widgets/app_icons.dart';
 import '../../core/widgets/app_pill.dart';
+import '../../core/widgets/clay_surface.dart';
+import '../../core/widgets/glass_blur.dart';
 import '../../core/widgets/pressable.dart';
 import '../../data/models/account.dart';
 import '../../data/models/finance_snapshot.dart';
@@ -155,67 +157,8 @@ class _OrbLauncherState extends ConsumerState<OrbLauncher>
                     curve: Curves.easeOut,
                   ),
                   offset: const Offset(0, -12),
-                  child: Container(
-                    height: 48,
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    decoration: BoxDecoration(
-                      color: c.c1,
-                      borderRadius: BorderRadius.circular(
-                        s.isNeobrutalism ? s.cardRadius : 20,
-                      ),
-                      border: Border.all(
-                        color: s.isNeobrutalism ? s.border : c.ln,
-                        width: s.isNeobrutalism ? s.borderWidth : 1,
-                      ),
-                      boxShadow: s.isNeobrutalism ? s.cardShadow : null,
-                    ),
-                          child: Row(
-                            children: [
-                              SpendIcon('search', size: 18, color: c.mu),
-                              const SizedBox(width: 10),
-                              Expanded(
-                                child: TextField(
-                                  controller: _search,
-                                  textAlignVertical: TextAlignVertical.center,
-                                  style: AppTypography.sans(
-                                    size: 14,
-                                    color: c.tx,
-                                  ),
-                                  textInputAction: TextInputAction.search,
-                                  onChanged: (value) =>
-                                      setState(() => _query = value.trim()),
-                                  onSubmitted: (_) {
-                                    if (modules.isNotEmpty) {
-                                      widget.onNavigate(modules.first);
-                                    } else if (_query.isNotEmpty) {
-                                      _quick(
-                                        () => showAskSpendwiserSheet(
-                                          context,
-                                          initialQuery: _query,
-                                          onOpenLedger: () => widget.onNavigate(
-                                            AppModule.ledger,
-                                          ),
-                                        ),
-                                      );
-                                    }
-                                  },
-                                  decoration: InputDecoration(
-                                    isDense: true,
-                                    contentPadding: EdgeInsets.zero,
-                                    border: InputBorder.none,
-                                    hintText:
-                                        'Jump to anything, or ask a question…',
-                                    hintStyle: AppTypography.sans(
-                                      size: 14,
-                                      color: c.mu,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
+                  child: _buildSearchBox(context, c: c, s: s, modules: modules),
+                ),
                       const SizedBox(height: 10),
                       _FadeSlide(
                         animation: _entrance,
@@ -337,15 +280,103 @@ class _OrbLauncherState extends ConsumerState<OrbLauncher>
     if (s.useBlur) {
       return ClipRect(
         child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 26, sigmaY: 26),
+          filter: ImageFilter.blur(
+            sigmaX: s.isGlass ? 30 : 26,
+            sigmaY: s.isGlass ? 30 : 26,
+          ),
           child: ColoredBox(
-            color: c.bg.withValues(alpha: 0.72),
+            color: c.bg.withValues(
+              alpha: s.isGlass ? (c.dark ? 0.56 : 0.46) : 0.72,
+            ),
             child: scrollContent,
           ),
         ),
       );
     }
     return ColoredBox(color: s.canvas, child: scrollContent);
+  }
+
+  Widget _buildSearchBox(
+    BuildContext context, {
+    required SpendColors c,
+    required SpendSkin s,
+    required List<AppModule> modules,
+  }) {
+    final row = Row(
+      children: [
+        SpendIcon('search', size: 18, color: c.mu),
+        const SizedBox(width: 10),
+        Expanded(
+          child: TextField(
+            controller: _search,
+            textAlignVertical: TextAlignVertical.center,
+            style: AppTypography.sans(size: 14, color: c.tx),
+            textInputAction: TextInputAction.search,
+            onChanged: (value) => setState(() => _query = value.trim()),
+            onSubmitted: (_) {
+              if (modules.isNotEmpty) {
+                widget.onNavigate(modules.first);
+              } else if (_query.isNotEmpty) {
+                _quick(
+                  () => showAskSpendwiserSheet(
+                    context,
+                    initialQuery: _query,
+                    onOpenLedger: () => widget.onNavigate(AppModule.ledger),
+                  ),
+                );
+              }
+            },
+            decoration: InputDecoration(
+              isDense: true,
+              contentPadding: EdgeInsets.zero,
+              border: InputBorder.none,
+              hintText: 'Jump to anything, or ask a question…',
+              hintStyle: AppTypography.sans(size: 14, color: c.mu),
+            ),
+          ),
+        ),
+      ],
+    );
+
+    if (s.isClay) {
+      return SizedBox(
+        height: 48,
+        child: ClaySurface(
+          borderRadius: BorderRadius.circular(s.inputRadius),
+          recessed: true,
+          depth: 0.65,
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: row,
+        ),
+      );
+    }
+    if (s.isGlass) {
+      return SizedBox(
+        height: 48,
+        child: GlassSurface(
+          borderRadius: BorderRadius.circular(20),
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          showTopGlint: false,
+          child: row,
+        ),
+      );
+    }
+    return Container(
+      height: 48,
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      decoration: BoxDecoration(
+        color: c.c1,
+        borderRadius: BorderRadius.circular(
+          s.isNeobrutalism ? s.cardRadius : 20,
+        ),
+        border: Border.all(
+          color: s.isNeobrutalism ? s.border : c.ln,
+          width: s.isNeobrutalism ? s.borderWidth : 1,
+        ),
+        boxShadow: s.isNeobrutalism ? s.cardShadow : null,
+      ),
+      child: row,
+    );
   }
 
   Widget _buildBento(
@@ -484,15 +515,19 @@ class _OrbLauncherState extends ConsumerState<OrbLauncher>
     final neoTileBg = current ? s.primary : s.bentoColor(index);
     final fg = s.isNeobrutalism
         ? s.bentoInk
-        : (current ? c.aci : c.tx);
+        : (current ? (s.isClay ? s.onPrimary : c.aci) : c.tx);
     final subColor = s.isNeobrutalism
         ? s.bentoInk.withValues(alpha: 0.78)
-        : (current ? c.aci.withValues(alpha: 0.7) : c.mu);
+        : (current
+              ? (s.isClay ? s.onPrimary : c.aci).withValues(alpha: 0.72)
+              : c.mu);
     final iconSize = huge
         ? 38.0
         : (featured ? 34.0 : (compact ? 26.0 : 30.0));
-    final radius = s.isNeobrutalism
-        ? s.cardRadius
+    final radius = s.isNeobrutalism || s.isClay
+        ? (fullWidth
+              ? 22.0
+              : (s.isClay && !compact ? s.cardRadius : (s.isClay ? 22.0 : s.cardRadius)))
         : (fullWidth
               ? 20.0
               : (huge ? 28.0 : (featured ? 26.0 : (compact ? 20.0 : 24.0))));
@@ -526,128 +561,166 @@ class _OrbLauncherState extends ConsumerState<OrbLauncher>
             color: subColor,
           );
 
-    final tile = Container(
-      width: width,
-      height: tileHeight,
-      padding: fullWidth
-          ? const EdgeInsets.symmetric(horizontal: 14)
-          : EdgeInsets.symmetric(
-              horizontal: 12,
-              vertical: huge
-                  ? 16
-                  : (featured ? 14 : (compact ? 8 : 10)),
-            ),
-      decoration: BoxDecoration(
-        color: s.isNeobrutalism
-            ? neoTileBg
-            : (current
-                  ? c.ac
-                  : (c.dark
-                        ? c.c1.withValues(alpha: 0.88)
-                        : c.c1.withValues(alpha: 0.9))),
-        borderRadius: BorderRadius.circular(radius),
-        border: Border.all(
-          color: s.isNeobrutalism ? s.border : (current ? c.ac : c.ln),
-          width: s.isNeobrutalism ? s.borderWidth : 1,
-        ),
-        boxShadow: s.isNeobrutalism ? s.cardShadow : null,
-      ),
-      child: fullWidth
-          ? Row(
-              children: [
-                IconTile(
-                  icon: module.icon,
-                  color: current ? c.aci : module.tint,
-                  size: 30,
-                  backgroundOpacity: current ? 0.14 : 0.16,
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Text(
-                    module.label,
-                    style: AppTypography.sans(
-                      size: 14,
-                      color: fg,
-                      weight: FontWeight.w500,
-                    ),
+    final tilePadding = fullWidth
+        ? const EdgeInsets.symmetric(horizontal: 14)
+        : EdgeInsets.symmetric(
+            horizontal: 12,
+            vertical: huge
+                ? 16
+                : (featured ? 14 : (compact ? 8 : 10)),
+          );
+    final tileBody = fullWidth
+        ? Row(
+            children: [
+              IconTile(
+                icon: module.icon,
+                color: current ? (s.isClay ? s.onPrimary : c.aci) : module.tint,
+                size: 30,
+                backgroundOpacity: current ? 0.14 : 0.16,
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  module.label,
+                  style: AppTypography.sans(
+                    size: 14,
+                    color: fg,
+                    weight: FontWeight.w500,
                   ),
                 ),
-                Text(
-                  _metric(module, snapshot),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTypography.sans(size: 12, color: subColor),
-                ),
-              ],
-            )
-          : Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    IconTile(
-                      icon: module.icon,
-                      color: current ? c.aci : module.tint,
-                      size: iconSize,
-                      backgroundOpacity: current ? 0.14 : 0.16,
-                    ),
-                    const Spacer(),
-                    if (alert)
-                      Container(
-                        margin: const EdgeInsets.only(top: 2),
-                        width: 8,
-                        height: 8,
-                        decoration: BoxDecoration(
-                          color: c.co,
-                          shape: BoxShape.circle,
-                          boxShadow: [
-                            BoxShadow(
-                              color: c.co.withValues(alpha: 0.25),
-                              blurRadius: 0,
-                              spreadRadius: 4,
-                            ),
-                          ],
-                        ),
+              ),
+              Text(
+                _metric(module, snapshot),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppTypography.sans(size: 12, color: subColor),
+              ),
+            ],
+          )
+        : Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  IconTile(
+                    icon: module.icon,
+                    color: current
+                        ? (s.isClay ? s.onPrimary : c.aci)
+                        : module.tint,
+                    size: iconSize,
+                    backgroundOpacity: current ? 0.14 : 0.16,
+                  ),
+                  const Spacer(),
+                  if (alert)
+                    Container(
+                      margin: const EdgeInsets.only(top: 2),
+                      width: 8,
+                      height: 8,
+                      decoration: BoxDecoration(
+                        color: c.co,
+                        shape: BoxShape.circle,
+                        boxShadow: [
+                          BoxShadow(
+                            color: c.co.withValues(alpha: 0.25),
+                            blurRadius: 0,
+                            spreadRadius: 4,
+                          ),
+                        ],
                       ),
-                  ],
-                ),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      module.label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: labelStyle,
                     ),
-                    if (huge) ...[
-                      const SizedBox(height: 2),
-                      Text(
-                        module.subtitle,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppTypography.sans(
-                          size: 10,
-                          color: subColor.withValues(alpha: 0.78),
-                        ),
-                      ),
-                    ],
+                ],
+              ),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    module.label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: labelStyle,
+                  ),
+                  if (huge) ...[
                     const SizedBox(height: 2),
                     Text(
-                      _metric(module, snapshot),
-                      maxLines: compact
-                          ? 2
-                          : (featured && !isWide ? 2 : 1),
+                      module.subtitle,
+                      maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: metricStyle,
+                      style: AppTypography.sans(
+                        size: 10,
+                        color: subColor.withValues(alpha: 0.78),
+                      ),
                     ),
                   ],
-                ),
-              ],
-            ),
-    );
+                  const SizedBox(height: 2),
+                  Text(
+                    _metric(module, snapshot),
+                    maxLines: compact
+                        ? 2
+                        : (featured && !isWide ? 2 : 1),
+                    overflow: TextOverflow.ellipsis,
+                    style: metricStyle,
+                  ),
+                ],
+              ),
+            ],
+          );
+
+    final Widget tile;
+    if (s.isClay) {
+      tile = SizedBox(
+        width: width,
+        height: tileHeight,
+        child: ClaySurface(
+          borderRadius: BorderRadius.circular(radius),
+          padding: tilePadding,
+          depth: current ? 0.98 : 0.80,
+          color: current ? s.primary : c.c1,
+          gradient: current ? c.accentGradient : null,
+          child: tileBody,
+        ),
+      );
+    } else if (s.isGlass && !current) {
+      tile = SizedBox(
+        width: width,
+        height: tileHeight,
+        child: GlassSurface(
+          borderRadius: BorderRadius.circular(radius),
+          padding: tilePadding,
+          showTopGlint: featured,
+          shadows: s.cardShadow,
+          child: tileBody,
+        ),
+      );
+    } else {
+      tile = Container(
+        width: width,
+        height: tileHeight,
+        padding: tilePadding,
+        decoration: BoxDecoration(
+          color: s.isNeobrutalism
+              ? neoTileBg
+              : (current
+                    ? c.ac
+                    : (c.dark
+                          ? c.c1.withValues(alpha: 0.88)
+                          : c.c1.withValues(alpha: 0.9))),
+          gradient: s.isGlass && current ? c.accentGradient : null,
+          borderRadius: BorderRadius.circular(radius),
+          border: Border.all(
+            color: s.isNeobrutalism
+                ? s.border
+                : (s.isGlass && current
+                      ? Colors.white.withValues(alpha: c.dark ? 0.45 : 0.8)
+                      : (current ? c.ac : c.ln)),
+            width: s.isNeobrutalism ? s.borderWidth : 1,
+          ),
+          boxShadow: s.isNeobrutalism ? s.cardShadow : null,
+        ),
+        child: tileBody,
+      );
+    }
 
     return AnimatedBuilder(
       animation: _entrance,

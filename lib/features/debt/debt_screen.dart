@@ -6,13 +6,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/state/providers.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
+import '../../core/theme/skin/spend_skin.dart';
 import '../../core/utils/currency_formatter.dart';
 import '../../core/utils/date_helpers.dart';
 import '../../core/widgets/app_button.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/app_icons.dart';
 import '../../core/widgets/app_pill.dart';
+import '../../core/widgets/clay_surface.dart';
 import '../../core/widgets/common.dart';
+import '../../core/widgets/glass_blur.dart';
 import '../../core/widgets/money_text.dart';
 import '../../core/widgets/pressable.dart';
 import '../../core/widgets/section_caption.dart';
@@ -874,6 +877,7 @@ class _MenuSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.spend;
+    final s = context.skin;
     final items = <(String, String, String, Color?)>[
       ('edit', 'Edit loan details', 'pencil', null),
       ('reconcile', 'Reconcile with the bank', 'refresh', null),
@@ -882,48 +886,70 @@ class _MenuSheet extends StatelessWidget {
       else
         ('complete', 'Mark as paid off', 'check', null),
     ];
-    return SafeArea(
-      top: false,
-      child: Container(
-        margin: const EdgeInsets.all(10),
+    final radius = BorderRadius.circular(26);
+    final body = Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const SizedBox(height: 10),
+        Container(
+          width: 40,
+          height: 4,
+          decoration: BoxDecoration(
+            color: s.isGlass ? c.glassEdge : c.c2,
+            borderRadius: BorderRadius.circular(9),
+          ),
+        ),
+        const SizedBox(height: 8),
+        for (final item in items)
+          ListTile(
+            leading: SpendIcon(item.$3, size: 18, color: c.tx),
+            title: Text(
+              item.$2,
+              style: AppTypography.sans(size: 14, color: c.tx),
+            ),
+            onTap: () => Navigator.of(context).pop(item.$1),
+          ),
+        ListTile(
+          leading: SpendIcon('trash', size: 18, color: c.co),
+          title: Text(
+            'Delete loan',
+            style: AppTypography.sans(size: 14, color: c.co),
+          ),
+          onTap: () => Navigator.of(context).pop('delete'),
+        ),
+        const SizedBox(height: 8),
+      ],
+    );
+
+    final Widget sheet;
+    if (s.isGlass) {
+      sheet = GlassSurface(
+        borderRadius: radius,
+        tint: c.dark ? const Color(0x9E0D1433) : const Color(0xCCF6F8FF),
+        shadows: s.cardShadow,
+        child: body,
+      );
+    } else if (s.isClay) {
+      sheet = ClaySurface(borderRadius: radius, depth: 0.95, child: body);
+    } else {
+      sheet = Container(
         decoration: BoxDecoration(
           color: c.c1,
-          borderRadius: BorderRadius.circular(26),
-          border: Border.all(color: c.ln),
+          borderRadius: radius,
+          border: Border.all(
+            color: s.isNeobrutalism ? s.border : c.ln,
+            width: s.borderWidth,
+          ),
         ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const SizedBox(height: 10),
-            Container(
-              width: 40,
-              height: 4,
-              decoration: BoxDecoration(
-                color: c.c2,
-                borderRadius: BorderRadius.circular(9),
-              ),
-            ),
-            const SizedBox(height: 8),
-            for (final item in items)
-              ListTile(
-                leading: SpendIcon(item.$3, size: 18, color: c.tx),
-                title: Text(
-                  item.$2,
-                  style: AppTypography.sans(size: 14, color: c.tx),
-                ),
-                onTap: () => Navigator.of(context).pop(item.$1),
-              ),
-            ListTile(
-              leading: SpendIcon('trash', size: 18, color: c.co),
-              title: Text(
-                'Delete loan',
-                style: AppTypography.sans(size: 14, color: c.co),
-              ),
-              onTap: () => Navigator.of(context).pop('delete'),
-            ),
-            const SizedBox(height: 8),
-          ],
-        ),
+        child: body,
+      );
+    }
+
+    return SafeArea(
+      top: false,
+      child: Padding(
+        padding: const EdgeInsets.all(10),
+        child: sheet,
       ),
     );
   }

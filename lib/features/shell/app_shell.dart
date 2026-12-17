@@ -14,6 +14,8 @@ import '../../core/theme/app_typography.dart';
 import '../../core/theme/skin/spend_skin.dart';
 import '../../core/widgets/app_icons.dart';
 import '../../core/widgets/atmosphere_background.dart';
+import '../../core/widgets/clay_surface.dart';
+import '../../core/widgets/glass_blur.dart';
 import '../../core/widgets/pressable.dart';
 import '../../data/models/app_settings.dart';
 import '../../data/services/notifications_service.dart';
@@ -613,7 +615,148 @@ class _BottomNavBar extends StatelessWidget {
     final totalItems = left.length + 1 + right.length;
     final compact = totalItems > 5;
     final selectedIndex = allOpen ? null : _selectionIndex(current);
-    final navRadius = s.isNeobrutalism ? 18.0 : 26.0;
+    final navRadius = s.isNeobrutalism
+        ? 18.0
+        : (s.isGlass
+              ? 30.0
+              : (s.isClay ? 34.0 : 26.0));
+    final navBorderRadius = BorderRadius.circular(navRadius);
+
+    final navStack = LayoutBuilder(
+      builder: (context, constraints) {
+        final itemWidth = constraints.maxWidth / totalItems;
+        return Stack(
+          children: [
+            if (selectedIndex != null)
+              AnimatedPositioned(
+                duration: const Duration(milliseconds: 360),
+                curve: Curves.easeOutCubic,
+                left: selectedIndex * itemWidth + (compact ? 2 : 3),
+                top: 7,
+                width: itemWidth - (compact ? 4 : 6),
+                height: 58,
+                child: s.isClay
+                    ? ClaySurface(
+                        borderRadius: BorderRadius.circular(20),
+                        depth: 0.45,
+                        color: Color.alphaBlend(
+                          c.ac.withValues(alpha: c.dark ? 0.24 : 0.22),
+                          c.c1,
+                        ),
+                        shadows: [
+                          BoxShadow(
+                            color: c.ac.withValues(alpha: c.dark ? 0.16 : 0.20),
+                            blurRadius: 10,
+                            offset: const Offset(0, 3),
+                            spreadRadius: -2,
+                          ),
+                        ],
+                        child: const SizedBox.expand(),
+                      )
+                    : Container(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                            colors: s.isGlass
+                                ? [
+                                    c.ac.withValues(alpha: c.dark ? 0.22 : 0.20),
+                                    c.ac2.withValues(
+                                      alpha: c.dark ? 0.10 : 0.10,
+                                    ),
+                                  ]
+                                : [
+                                    c.ac.withValues(alpha: 0.12),
+                                    c.ac2.withValues(alpha: 0.055),
+                                  ],
+                          ),
+                          borderRadius: BorderRadius.circular(
+                            s.isGlass ? 22 : 18,
+                          ),
+                          border: Border.all(
+                            color: s.isGlass
+                                ? Colors.white.withValues(
+                                    alpha: c.dark ? 0.28 : 0.68,
+                                  )
+                                : c.ac.withValues(alpha: 0.15),
+                          ),
+                        ),
+                      ),
+              ),
+            Row(
+              children: [
+                for (final module in left)
+                  _NavBarItem(
+                    icon: module.icon,
+                    label: module.label,
+                    compact: compact,
+                    selected: current == module,
+                    onTap: () => onNavigate(module),
+                  ),
+                _AllAppsNavItem(
+                  open: allOpen,
+                  compact: compact,
+                  onTap: onAllApps,
+                ),
+                for (final module in right)
+                  _NavBarItem(
+                    icon: module.icon,
+                    label: module.label,
+                    compact: compact,
+                    selected: current == module,
+                    onTap: () => onNavigate(module),
+                  ),
+              ],
+            ),
+            if (s.useGradients && !s.isClay)
+              Positioned(
+                left: 18,
+                right: 18,
+                top: 0,
+                height: 1,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: [
+                        Colors.transparent,
+                        Colors.white.withValues(alpha: c.dark ? 0.18 : 0.55),
+                        Colors.transparent,
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        );
+      },
+    );
+
+    if (s.isGlass) {
+      return SizedBox(
+        height: 72,
+        child: GlassSurface(
+          borderRadius: navBorderRadius,
+          padding: const EdgeInsets.symmetric(horizontal: 6),
+          shadows: s.navShadow,
+          showTopGlint: true,
+          child: navStack,
+        ),
+      );
+    }
+
+    if (s.isClay) {
+      return SizedBox(
+        height: 72,
+        child: ClaySurface(
+          borderRadius: navBorderRadius,
+          padding: const EdgeInsets.symmetric(horizontal: 6),
+          depth: 0.95,
+          shadows: s.navShadow,
+          child: navStack,
+        ),
+      );
+    }
+
     final innerBar = Container(
       height: 72,
       padding: const EdgeInsets.symmetric(horizontal: 6),
@@ -637,99 +780,24 @@ class _BottomNavBar extends StatelessWidget {
           color: s.isNeobrutalism ? s.border : c.ln,
           width: s.isNeobrutalism ? s.borderWidth : 1,
         ),
-        borderRadius: BorderRadius.circular(navRadius),
+        borderRadius: navBorderRadius,
       ),
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          final itemWidth = constraints.maxWidth / totalItems;
-          return Stack(
-            children: [
-              if (selectedIndex != null)
-                AnimatedPositioned(
-                  duration: const Duration(milliseconds: 360),
-                  curve: Curves.easeOutCubic,
-                  left: selectedIndex * itemWidth + (compact ? 2 : 3),
-                  top: 7,
-                  width: itemWidth - (compact ? 4 : 6),
-                  height: 58,
-                        child: Container(
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              begin: Alignment.topLeft,
-                              end: Alignment.bottomRight,
-                              colors: [
-                                c.ac.withValues(alpha: 0.12),
-                                c.ac2.withValues(alpha: 0.055),
-                              ],
-                            ),
-                            borderRadius: BorderRadius.circular(18),
-                            border: Border.all(
-                              color: c.ac.withValues(alpha: 0.15),
-                            ),
-                          ),
-                        ),
-                      ),
-                    Row(
-                      children: [
-                        for (final module in left)
-                          _NavBarItem(
-                            icon: module.icon,
-                            label: module.label,
-                            compact: compact,
-                            selected: current == module,
-                            onTap: () => onNavigate(module),
-                          ),
-                        _AllAppsNavItem(
-                          open: allOpen,
-                          compact: compact,
-                          onTap: onAllApps,
-                        ),
-                        for (final module in right)
-                          _NavBarItem(
-                            icon: module.icon,
-                            label: module.label,
-                            compact: compact,
-                            selected: current == module,
-                            onTap: () => onNavigate(module),
-                          ),
-                      ],
-                    ),
-                    if (s.useGradients)
-                      Positioned(
-                        left: 18,
-                        right: 18,
-                        top: 0,
-                        height: 1,
-                        child: DecoratedBox(
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              colors: [
-                                Colors.transparent,
-                                Colors.white.withValues(
-                                  alpha: c.dark ? 0.16 : 0.5,
-                                ),
-                                Colors.transparent,
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
-                  ],
-                );
-              },
-            ),
-          );
+      child: navStack,
+    );
 
     return Container(
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(navRadius),
+        borderRadius: navBorderRadius,
         boxShadow: s.navShadow,
       ),
       child: s.useBlur
           ? ClipRRect(
-              borderRadius: BorderRadius.circular(navRadius),
+              borderRadius: navBorderRadius,
               child: BackdropFilter(
-                filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+                filter: ImageFilter.blur(
+                  sigmaX: s.blurSigma,
+                  sigmaY: s.blurSigma,
+                ),
                 child: innerBar,
               ),
             )
@@ -972,6 +1040,46 @@ class _SwipeTargetPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.spend;
+    final s = context.skin;
+    final row = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: 5,
+          height: 5,
+          decoration: BoxDecoration(
+            color: module.tint,
+            shape: BoxShape.circle,
+          ),
+        ),
+        const SizedBox(width: 7),
+        Text(
+          module.label,
+          style: AppTypography.sans(
+            size: 10,
+            color: c.tx,
+            weight: FontWeight.w500,
+            letterSpacing: 0.2,
+          ),
+        ),
+      ],
+    );
+    if (s.isClay) {
+      return ClaySurface(
+        borderRadius: BorderRadius.circular(99),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+        depth: 0.65,
+        child: row,
+      );
+    }
+    if (s.isGlass) {
+      return GlassSurface(
+        borderRadius: BorderRadius.circular(99),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+        showTopGlint: false,
+        child: row,
+      );
+    }
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
       decoration: BoxDecoration(
@@ -986,29 +1094,7 @@ class _SwipeTargetPill extends StatelessWidget {
           ),
         ],
       ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            width: 5,
-            height: 5,
-            decoration: BoxDecoration(
-              color: module.tint,
-              shape: BoxShape.circle,
-            ),
-          ),
-          const SizedBox(width: 7),
-          Text(
-            module.label,
-            style: AppTypography.sans(
-              size: 10,
-              color: c.tx,
-              weight: FontWeight.w500,
-              letterSpacing: 0.2,
-            ),
-          ),
-        ],
-      ),
+      child: row,
     );
   }
 }
@@ -1088,6 +1174,7 @@ class _OrbFabState extends State<_OrbFab> {
   @override
   Widget build(BuildContext context) {
     final c = context.spend;
+    final s = context.skin;
     return Listener(
       onPointerDown: _onPointerDown,
       onPointerMove: _onPointerMove,
@@ -1100,6 +1187,162 @@ class _OrbFabState extends State<_OrbFab> {
           final open = widget.open || widget.radialOpen;
           final scale = widget.open ? 0.88 : (widget.radialOpen ? 0.90 : 1.0);
           final swipe = widget.swipeProgress.clamp(0.0, 1.0);
+          final orbInner = Stack(
+            fit: StackFit.expand,
+            children: [
+              if (s.useGradients)
+                IgnorePointer(
+                  child: CustomPaint(
+                    painter: _PuckRimPainter(
+                      accent: c.ac,
+                      accent2: c.ac2,
+                      active: open,
+                      breath: t,
+                    ),
+                  ),
+                ),
+              if (s.useGradients)
+                Positioned(
+                  top: 12,
+                  left: 16,
+                  child: Transform.rotate(
+                    angle: -0.4,
+                    child: Container(
+                      width: 13,
+                      height: 2.4,
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(
+                          alpha: s.isGlass
+                              ? (c.dark ? 0.45 : 0.80)
+                              : (c.dark ? 0.22 : 0.5),
+                        ),
+                        borderRadius: BorderRadius.circular(99),
+                      ),
+                    ),
+                  ),
+                ),
+              Center(
+                child: AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 260),
+                  transitionBuilder: (child, animation) => RotationTransition(
+                    turns: Tween<double>(begin: 0.92, end: 1).animate(animation),
+                    child: FadeTransition(opacity: animation, child: child),
+                  ),
+                  child: open
+                      ? Transform.rotate(
+                          key: const ValueKey('close'),
+                          angle: math.pi / 4,
+                          child: SpendIcon(
+                            'close',
+                            size: 23,
+                            color: s.isNeobrutalism ? s.bentoInk : c.tx,
+                            strokeWidth: s.isNeobrutalism ? 2.2 : 1.6,
+                          ),
+                        )
+                      : SpendIcon(
+                          widget.module.icon,
+                          key: ValueKey(widget.module),
+                          size: 23,
+                          color: s.isNeobrutalism ? s.bentoInk : c.tx,
+                          strokeWidth: s.isNeobrutalism ? 2.2 : 1.6,
+                        ),
+                ),
+              ),
+            ],
+          );
+
+          final Widget orbPuck;
+          if (s.isGlass) {
+            orbPuck = SizedBox(
+              width: 62,
+              height: 62,
+              child: GlassSurface(
+                borderRadius: BorderRadius.circular(99),
+                showTopGlint: false,
+                borderWidth: 1.25,
+                shadows: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: c.dark ? 0.40 : 0.16),
+                    blurRadius: 20,
+                    spreadRadius: -2,
+                    offset: const Offset(0, 8),
+                  ),
+                  BoxShadow(
+                    color: c.ac.withValues(alpha: 0.18 + 0.08 * t),
+                    blurRadius: 24,
+                    spreadRadius: -4,
+                  ),
+                ],
+                child: orbInner,
+              ),
+            );
+          } else if (s.isClay) {
+            orbPuck = SizedBox(
+              width: 62,
+              height: 62,
+              child: ClaySurface(
+                borderRadius: BorderRadius.circular(99),
+                depth: 1.05,
+                shadows: s.navShadow,
+                child: orbInner,
+              ),
+            );
+          } else {
+            orbPuck = Container(
+              width: 62,
+              height: 62,
+              clipBehavior: Clip.antiAlias,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: s.useGradients ? null : s.primary,
+                gradient: s.useGradients
+                    ? LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [
+                          Color.lerp(
+                            c.c2,
+                            Colors.white,
+                            c.dark ? 0.07 : 0.4,
+                          )!,
+                          c.c1,
+                          Color.lerp(
+                            c.bg,
+                            Colors.black,
+                            c.dark ? 0.24 : 0.04,
+                          )!,
+                        ],
+                        stops: const [0, 0.5, 1],
+                      )
+                    : null,
+                border: Border.all(
+                  color: s.isNeobrutalism
+                      ? s.border
+                      : Colors.white.withValues(alpha: c.dark ? 0.1 : 0.4),
+                  width: s.isNeobrutalism ? s.borderWidth : 1,
+                ),
+                boxShadow: s.isNeobrutalism
+                    ? s.buttonShadow
+                    : [
+                        BoxShadow(
+                          color: Colors.black.withValues(
+                            alpha: c.dark ? 0.46 : 0.14,
+                          ),
+                          blurRadius: 18,
+                          spreadRadius: -3,
+                          offset: const Offset(0, 8),
+                        ),
+                        BoxShadow(
+                          color: c.ac.withValues(alpha: 0.025 + 0.012 * t),
+                          blurRadius: 20,
+                          spreadRadius: -4,
+                        ),
+                      ],
+              ),
+              child: orbInner,
+            );
+          }
+
           return AnimatedScale(
             scale: scale,
             duration: const Duration(milliseconds: 400),
@@ -1123,140 +1366,7 @@ class _OrbFabState extends State<_OrbFab> {
                         )!,
                       ),
                     ),
-                  Container(
-                    width: 62,
-                    height: 62,
-                    clipBehavior: Clip.antiAlias,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: context.skin.useGradients
-                          ? null
-                          : context.skin.primary,
-                      gradient: context.skin.useGradients
-                          ? LinearGradient(
-                              begin: Alignment.topLeft,
-                              end: Alignment.bottomRight,
-                              colors: [
-                                Color.lerp(
-                                  c.c2,
-                                  Colors.white,
-                                  c.dark ? 0.07 : 0.4,
-                                )!,
-                                c.c1,
-                                Color.lerp(
-                                  c.bg,
-                                  Colors.black,
-                                  c.dark ? 0.24 : 0.04,
-                                )!,
-                              ],
-                              stops: const [0, 0.5, 1],
-                            )
-                          : null,
-                      border: Border.all(
-                        color: context.skin.isNeobrutalism
-                            ? context.skin.border
-                            : Colors.white.withValues(
-                                alpha: c.dark ? 0.1 : 0.4,
-                              ),
-                        width: context.skin.isNeobrutalism
-                            ? context.skin.borderWidth
-                            : 1,
-                      ),
-                      boxShadow: context.skin.isNeobrutalism
-                          ? context.skin.buttonShadow
-                          : [
-                              BoxShadow(
-                                color: Colors.black.withValues(
-                                  alpha: c.dark ? 0.46 : 0.14,
-                                ),
-                                blurRadius: 18,
-                                spreadRadius: -3,
-                                offset: const Offset(0, 8),
-                              ),
-                              BoxShadow(
-                                color: c.ac.withValues(alpha: 0.025 + 0.012 * t),
-                                blurRadius: 20,
-                                spreadRadius: -4,
-                              ),
-                            ],
-                    ),
-                    child: Stack(
-                      fit: StackFit.expand,
-                      children: [
-                        if (context.skin.useGradients)
-                          IgnorePointer(
-                            child: CustomPaint(
-                              painter: _PuckRimPainter(
-                                accent: c.ac,
-                                accent2: c.ac2,
-                                active: open,
-                                breath: t,
-                              ),
-                            ),
-                          ),
-                        if (context.skin.useGradients)
-                          Positioned(
-                            top: 12,
-                            left: 16,
-                            child: Transform.rotate(
-                              angle: -0.4,
-                              child: Container(
-                                width: 13,
-                                height: 2.4,
-                                decoration: BoxDecoration(
-                                  color: Colors.white.withValues(
-                                    alpha: c.dark ? 0.22 : 0.5,
-                                  ),
-                                  borderRadius: BorderRadius.circular(99),
-                                ),
-                              ),
-                            ),
-                          ),
-                        Center(
-                          child: AnimatedSwitcher(
-                            duration: const Duration(milliseconds: 260),
-                            transitionBuilder: (child, animation) =>
-                                RotationTransition(
-                                  turns: Tween<double>(
-                                    begin: 0.92,
-                                    end: 1,
-                                  ).animate(animation),
-                                  child: FadeTransition(
-                                    opacity: animation,
-                                    child: child,
-                                  ),
-                                ),
-                            child: open
-                                ? Transform.rotate(
-                                    key: const ValueKey('close'),
-                                    angle: math.pi / 4,
-                                    child: SpendIcon(
-                                      'close',
-                                      size: 23,
-                                      color: context.skin.isNeobrutalism
-                                          ? context.skin.bentoInk
-                                          : c.tx,
-                                      strokeWidth: context.skin.isNeobrutalism
-                                          ? 2.2
-                                          : 1.6,
-                                    ),
-                                  )
-                                : SpendIcon(
-                                    widget.module.icon,
-                                    key: ValueKey(widget.module),
-                                    size: 23,
-                                    color: context.skin.isNeobrutalism
-                                        ? context.skin.bentoInk
-                                        : c.tx,
-                                    strokeWidth: context.skin.isNeobrutalism
-                                        ? 2.2
-                                        : 1.6,
-                                  ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
+                  orbPuck,
                 ],
               ),
             ),
@@ -1389,6 +1499,7 @@ class _ToastOverlay extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final toast = ref.watch(toastProvider);
     final c = context.spend;
+    final s = context.skin;
     return AnimatedSwitcher(
       duration: const Duration(milliseconds: 480),
       switchInCurve: const Cubic(0.3, 1.4, 0.4, 1),
@@ -1407,74 +1518,102 @@ class _ToastOverlay extends ConsumerWidget {
           ? const SizedBox.shrink(key: ValueKey('empty'))
           : Center(
               key: ValueKey(toast.id),
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 10,
-                ),
-                decoration: BoxDecoration(
-                  color: context.skin.isNeobrutalism
-                      ? context.skin.primary
-                      : c.tx,
-                  borderRadius: BorderRadius.circular(99),
-                  border: context.skin.isNeobrutalism
-                      ? Border.all(
-                          color: context.skin.border,
-                          width: context.skin.borderWidth,
-                        )
-                      : null,
-                  boxShadow: context.skin.isNeobrutalism
-                      ? context.skin.buttonShadow
-                      : [
-                          BoxShadow(
-                            color: Colors.black.withValues(alpha: 0.2),
-                            blurRadius: 20,
-                            offset: const Offset(0, 8),
-                          ),
-                        ],
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Flexible(
-                      child: Text(
-                        toast.text,
-                        maxLines: 2,
-                        style: AppTypography.sans(
-                          size: 13,
-                          color: context.skin.isNeobrutalism
-                              ? context.skin.bentoInk
-                              : c.bg,
-                          weight: context.skin.isNeobrutalism
-                              ? FontWeight.w700
-                              : FontWeight.w400,
-                        ),
-                      ),
-                    ),
-                    if (toast.onUndo != null) ...[
-                      const SizedBox(width: 10),
-                      Pressable(
-                        onTap: () {
-                          toast.onUndo!.call();
-                          ref.read(toastProvider.notifier).hide();
-                        },
-                        child: Text(
-                          toast.undoLabel ?? 'Undo',
-                          style: AppTypography.sans(
-                            size: 13,
-                            color: context.skin.isNeobrutalism
-                                ? context.skin.bentoInk
-                                : c.bg,
-                            weight: FontWeight.w700,
-                            decoration: TextDecoration.underline,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
+              child: _buildToastPill(context, ref, toast, c, s),
+            ),
+    );
+  }
+
+  Widget _buildToastPill(
+    BuildContext context,
+    WidgetRef ref,
+    dynamic toast,
+    SpendColors c,
+    SpendSkin s,
+  ) {
+    final textColor = s.isNeobrutalism
+        ? s.bentoInk
+        : (s.isClay
+              ? s.onPrimary
+              : (s.isGlass ? c.tx : c.bg));
+    final undoColor = s.isGlass ? c.ac : textColor;
+    final row = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Flexible(
+          child: Text(
+            toast.text,
+            maxLines: 2,
+            style: AppTypography.sans(
+              size: 13,
+              color: textColor,
+              weight: s.isNeobrutalism || s.isClay
+                  ? FontWeight.w700
+                  : FontWeight.w500,
+            ),
+          ),
+        ),
+        if (toast.onUndo != null) ...[
+          const SizedBox(width: 10),
+          Pressable(
+            onTap: () {
+              toast.onUndo!.call();
+              ref.read(toastProvider.notifier).hide();
+            },
+            child: Text(
+              toast.undoLabel ?? 'Undo',
+              style: AppTypography.sans(
+                size: 13,
+                color: undoColor,
+                weight: FontWeight.w700,
+                decoration: TextDecoration.underline,
               ),
             ),
+          ),
+        ],
+      ],
+    );
+
+    if (s.isGlass) {
+      return GlassSurface(
+        borderRadius: BorderRadius.circular(99),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+        tint: c.dark ? const Color(0xBA111A3D) : const Color(0xDBFFFFFF),
+        shadows: s.navShadow,
+        showTopGlint: false,
+        child: row,
+      );
+    }
+
+    if (s.isClay) {
+      return ClaySurface(
+        borderRadius: BorderRadius.circular(99),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+        depth: 0.80,
+        color: s.primary,
+        shadows: s.buttonShadow,
+        child: row,
+      );
+    }
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+      decoration: BoxDecoration(
+        color: s.isNeobrutalism ? s.primary : c.tx,
+        borderRadius: BorderRadius.circular(99),
+        border: s.isNeobrutalism
+            ? Border.all(color: s.border, width: s.borderWidth)
+            : null,
+        boxShadow: s.isNeobrutalism
+            ? s.buttonShadow
+            : [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.2),
+                  blurRadius: 20,
+                  offset: const Offset(0, 8),
+                ),
+              ],
+      ),
+      child: row,
     );
   }
 }

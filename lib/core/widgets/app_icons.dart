@@ -4,6 +4,7 @@ import 'package:simple_icons/simple_icons.dart';
 
 import '../theme/app_colors.dart';
 import '../theme/skin/spend_skin.dart';
+import 'clay_surface.dart';
 
 /// Exact line-icon paths lifted from the Spendwiser prototype's `I` map.
 abstract final class IconPaths {
@@ -464,25 +465,55 @@ class IconTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = context.skin;
+    final c = context.spend;
+    final glyph = SpendIcon(
+      icon,
+      size: size * 0.55,
+      color: s.isNeobrutalism ? s.bentoInk : color,
+      strokeWidth: s.isNeobrutalism ? 2.2 : 1.9,
+    );
+    if (s.isClay) {
+      return SizedBox(
+        width: size,
+        height: size,
+        child: ClaySurface(
+          borderRadius: BorderRadius.circular(size * 0.36),
+          depth: 0.48,
+          color: Color.alphaBlend(
+            color.withValues(alpha: c.dark ? 0.24 : 0.18),
+            c.c1,
+          ),
+          shadows: [
+            BoxShadow(
+              color: color.withValues(alpha: c.dark ? 0.22 : 0.18),
+              offset: const Offset(0, 3),
+              blurRadius: 8,
+              spreadRadius: -2,
+            ),
+          ],
+          child: Center(child: glyph),
+        ),
+      );
+    }
     return Container(
       width: size,
       height: size,
       decoration: BoxDecoration(
         color: s.isNeobrutalism
             ? color
-            : color.withValues(alpha: backgroundOpacity),
+            : color.withValues(alpha: s.isGlass ? 0.22 : backgroundOpacity),
         borderRadius: BorderRadius.circular(size * 0.34),
         border: s.isNeobrutalism
             ? Border.all(color: s.border, width: 2)
-            : null,
+            : (s.isGlass
+                  ? Border.all(
+                      color: color.withValues(alpha: c.dark ? 0.42 : 0.48),
+                      width: 0.9,
+                    )
+                  : null),
       ),
       alignment: Alignment.center,
-      child: SpendIcon(
-        icon,
-        size: size * 0.55,
-        color: s.isNeobrutalism ? s.bentoInk : color,
-        strokeWidth: s.isNeobrutalism ? 2.2 : 1.9,
-      ),
+      child: glyph,
     );
   }
 }

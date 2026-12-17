@@ -8,6 +8,8 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/theme/skin/spend_skin.dart';
 import '../../core/widgets/app_icons.dart';
+import '../../core/widgets/clay_surface.dart';
+import '../../core/widgets/glass_blur.dart';
 import '../shell/app_module.dart';
 
 class RadialOrbitOverlay extends StatefulWidget {
@@ -314,12 +316,72 @@ class RadialOrbitOverlayState extends State<RadialOrbitOverlay>
     // Animate outwards from center on entrance
     final currentPos = Offset.lerp(center, pos, t)!;
 
-    final node = GestureDetector(
-      onTap: () {
-        Haptics.medium();
-        widget.onNavigate(module);
-      },
-      child: AnimatedContainer(
+    final glyph = Center(
+      child: SpendIcon(
+        module.icon,
+        size: 22,
+        color: s.isNeobrutalism
+            ? (isHot || isCurrent ? s.bentoInk : c.tx)
+            : (isHot
+                  ? const Color(0xFF09090B)
+                  : (isCurrent ? (s.isClay ? s.onPrimary : c.ac) : c.tx)),
+      ),
+    );
+
+    final Widget nodeSurface;
+    if (s.isClay) {
+      nodeSurface = SizedBox(
+        width: 46,
+        height: 46,
+        child: ClaySurface(
+          borderRadius: BorderRadius.circular(18),
+          depth: isHot ? 0.90 : 0.70,
+          color: isHot
+              ? module.tint
+              : (isCurrent ? s.primary : c.c1),
+          shadows: [
+            if (isHot)
+              BoxShadow(
+                color: module.tint.withValues(alpha: 0.48),
+                blurRadius: 24,
+                spreadRadius: 2,
+                offset: const Offset(0, 6),
+              ),
+            ...s.cardShadow,
+          ],
+          child: glyph,
+        ),
+      );
+    } else if (s.isGlass) {
+      nodeSurface = SizedBox(
+        width: 46,
+        height: 46,
+        child: GlassSurface(
+          borderRadius: BorderRadius.circular(18),
+          tint: isHot
+              ? module.tint.withValues(alpha: 0.80)
+              : (isCurrent ? c.ac.withValues(alpha: 0.30) : c.c1),
+          showTopGlint: false,
+          borderWidth: isHot || isCurrent ? 1.3 : 1.0,
+          shadows: [
+            if (isHot)
+              BoxShadow(
+                color: module.tint.withValues(alpha: 0.50),
+                blurRadius: 28,
+                spreadRadius: 2,
+                offset: const Offset(0, 4),
+              ),
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.30),
+              blurRadius: 16,
+              offset: const Offset(0, 8),
+            ),
+          ],
+          child: glyph,
+        ),
+      );
+    } else {
+      nodeSurface = AnimatedContainer(
         duration: const Duration(milliseconds: 180),
         curve: Curves.easeOutCubic,
         width: 46,
@@ -382,7 +444,15 @@ class RadialOrbitOverlayState extends State<RadialOrbitOverlay>
               ? (isHot || isCurrent ? s.bentoInk : c.tx)
               : (isHot ? const Color(0xFF09090B) : (isCurrent ? c.ac : c.tx)),
         ),
-      ),
+      );
+    }
+
+    final node = GestureDetector(
+      onTap: () {
+        Haptics.medium();
+        widget.onNavigate(module);
+      },
+      child: nodeSurface,
     );
 
     return Positioned(

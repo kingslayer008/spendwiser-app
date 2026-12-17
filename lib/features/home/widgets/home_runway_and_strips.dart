@@ -326,78 +326,117 @@ class _BillCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.spend;
-    return Pressable(
-      onTap: onTap,
-      child: Container(
+    final s = context.skin;
+    final cardContent = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                bill.relativeLabel,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppTypography.sans(
+                  size: 11.5,
+                  color: bill.days <= 0 ? c.co : c.mu,
+                ),
+              ),
+            ),
+            if (onLog != null)
+              GestureDetector(
+                onTap: onLog,
+                behavior: HitTestBehavior.opaque,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 6,
+                    vertical: 2,
+                  ),
+                  decoration: BoxDecoration(
+                    color: c.ac.withValues(alpha: 0.16),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Text(
+                    'Log',
+                    style: AppTypography.sans(
+                      size: 10,
+                      color: c.ac,
+                      weight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        Text(
+          rupee(bill.amount),
+          style: AppTypography.serif(
+            size: 22,
+            color: c.tx,
+            letterSpacing: -0.4,
+          ),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          bill.name,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: AppTypography.sans(size: 12, color: c.tx),
+        ),
+      ],
+    );
+
+    final Widget card;
+    if (s.isClay) {
+      card = SizedBox(
+        width: 124,
+        child: ClaySurface(
+          borderRadius: BorderRadius.circular(s.tileRadius),
+          padding: const EdgeInsets.all(12),
+          depth: 0.78,
+          child: cardContent,
+        ),
+      );
+    } else if (s.isGlass) {
+      card = SizedBox(
+        width: 124,
+        child: GlassSurface(
+          borderRadius: BorderRadius.circular(s.tileRadius),
+          padding: const EdgeInsets.all(12),
+          showTopGlint: false,
+          shadows: [
+            BoxShadow(
+              color: s.shadowColor.withValues(alpha: c.dark ? 0.28 : 0.10),
+              blurRadius: 16,
+              spreadRadius: -4,
+              offset: const Offset(0, 6),
+            ),
+          ],
+          child: cardContent,
+        ),
+      );
+    } else {
+      card = Container(
         width: 120,
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
           color: c.c1,
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: c.ln),
-          gradient: c.dark ? c.cardGradient : null,
+          borderRadius: BorderRadius.circular(s.isNeobrutalism ? s.tileRadius : 18),
+          border: Border.all(
+            color: s.isNeobrutalism ? s.border : c.ln,
+            width: s.isNeobrutalism ? s.thinBorderWidth : 1,
+          ),
+          gradient: s.useGradients && c.dark ? c.cardGradient : null,
+          boxShadow: s.isNeobrutalism
+              ? s.hardShadow(offset: const Offset(3, 3))
+              : null,
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    bill.relativeLabel,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppTypography.sans(
-                      size: 11.5,
-                      color: bill.days <= 0 ? c.co : c.mu,
-                    ),
-                  ),
-                ),
-                if (onLog != null)
-                  GestureDetector(
-                    onTap: onLog,
-                    behavior: HitTestBehavior.opaque,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 6,
-                        vertical: 2,
-                      ),
-                      decoration: BoxDecoration(
-                        color: c.ac.withValues(alpha: 0.16),
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Text(
-                        'Log',
-                        style: AppTypography.sans(
-                          size: 10,
-                          color: c.ac,
-                          weight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            Text(
-              rupee(bill.amount),
-              style: AppTypography.serif(
-                size: 22,
-                color: c.tx,
-                letterSpacing: -0.4,
-              ),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              bill.name,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: AppTypography.sans(size: 12, color: c.tx),
-            ),
-          ],
-        ),
-      ),
-    );
+        child: cardContent,
+      );
+    }
+
+    return Pressable(onTap: onTap, child: card);
   }
 }
 
@@ -433,6 +472,7 @@ class _StreakAndBuffer extends StatelessWidget {
       ('Week of goals', snapshot.goals.any((g) => g.isReached)),
     ];
 
+    final s = context.skin;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -441,36 +481,16 @@ class _StreakAndBuffer extends StatelessWidget {
           margin: EdgeInsets.only(top: 22, bottom: 8),
         ),
         BleedRow(
-          height: 42,
+          height: 44,
           children: [
             for (final badge in badges)
               Opacity(
-                opacity: badge.$2 ? 1 : 0.4,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 10,
-                  ),
-                  decoration: BoxDecoration(
-                    color: c.c1,
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: c.ln),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      SpendIcon(
-                        badge.$2 ? 'goal' : 'vault',
-                        size: 16,
-                        color: badge.$2 ? c.ac : c.mu,
-                      ),
-                      const SizedBox(width: 8),
-                      Text(
-                        badge.$1,
-                        style: AppTypography.sans(size: 12, color: c.tx),
-                      ),
-                    ],
-                  ),
+                opacity: badge.$2 ? 1 : 0.45,
+                child: _StreakBadgeChip(
+                  label: badge.$1,
+                  unlocked: badge.$2,
+                  s: s,
+                  c: c,
                 ),
               ),
           ],
@@ -553,6 +573,67 @@ class _StreakAndBuffer extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+class _StreakBadgeChip extends StatelessWidget {
+  const _StreakBadgeChip({
+    required this.label,
+    required this.unlocked,
+    required this.s,
+    required this.c,
+  });
+
+  final String label;
+  final bool unlocked;
+  final SpendSkin s;
+  final SpendColors c;
+
+  @override
+  Widget build(BuildContext context) {
+    final row = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        SpendIcon(
+          unlocked ? 'goal' : 'vault',
+          size: 16,
+          color: unlocked ? c.ac : c.mu,
+        ),
+        const SizedBox(width: 8),
+        Text(label, style: AppTypography.sans(size: 12, color: c.tx)),
+      ],
+    );
+
+    if (s.isClay) {
+      return ClaySurface(
+        borderRadius: BorderRadius.circular(18),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        depth: 0.55,
+        child: row,
+      );
+    }
+
+    if (s.isGlass) {
+      return GlassSurface(
+        borderRadius: BorderRadius.circular(16),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        showTopGlint: false,
+        child: row,
+      );
+    }
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      decoration: BoxDecoration(
+        color: c.c1,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: s.isNeobrutalism ? s.border : c.ln,
+          width: s.isNeobrutalism ? s.thinBorderWidth : 1,
+        ),
+      ),
+      child: row,
     );
   }
 }

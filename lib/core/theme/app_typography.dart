@@ -14,8 +14,19 @@ abstract final class AppTypography {
   static bool get _useBricolage =>
       skinId == AppSkinId.neobrutalism && fontMode == AppFontMode.dmSans;
 
+  /// Glassmorphism pairs its frosted surfaces with a clean geometric sans
+  /// instead of the editorial serif, unless the user picked another typeface.
+  static bool get _useGlassSans =>
+      skinId == AppSkinId.glassmorphism && fontMode == AppFontMode.dmSans;
+
+  /// Claymorphism uses the rounded Bricolage face for a soft, playful feel.
+  static bool get _useClaySans =>
+      skinId == AppSkinId.claymorphism && fontMode == AppFontMode.dmSans;
+
   static String get activeSansFamily => switch (fontMode) {
-    AppFontMode.dmSans => _useBricolage ? 'BricolageGrotesque' : 'DMSans',
+    AppFontMode.dmSans => (_useBricolage || _useClaySans)
+        ? 'BricolageGrotesque'
+        : 'DMSans',
     AppFontMode.serif => 'InstrumentSerif',
     AppFontMode.mono => 'monospace',
   };
@@ -23,8 +34,9 @@ abstract final class AppTypography {
   static String get activeSerifFamily => switch (fontMode) {
     AppFontMode.mono => 'monospace',
     AppFontMode.serif => 'InstrumentSerif',
-    AppFontMode.dmSans =>
-      skinId == AppSkinId.neobrutalism ? 'BricolageGrotesque' : 'InstrumentSerif',
+    AppFontMode.dmSans => _useBricolage || _useClaySans
+        ? 'BricolageGrotesque'
+        : (_useGlassSans ? 'DMSans' : 'InstrumentSerif'),
   };
 
   static TextStyle serif({
@@ -60,6 +72,40 @@ abstract final class AppTypography {
         decoration: decoration,
       );
     }
+    if (_useGlassSans) {
+      final adjustedWeight = switch (weight) {
+        FontWeight.w400 => FontWeight.w600,
+        FontWeight.w500 => FontWeight.w600,
+        _ => weight,
+      };
+      return TextStyle(
+        fontFamily: 'DMSans',
+        fontSize: size,
+        color: color,
+        fontWeight: adjustedWeight,
+        height: height,
+        letterSpacing: letterSpacing ?? -0.3,
+        fontStyle: style,
+        decoration: decoration,
+      );
+    }
+    if (_useClaySans) {
+      final adjustedWeight = switch (weight) {
+        FontWeight.w400 => FontWeight.w700,
+        FontWeight.w500 => FontWeight.w700,
+        _ => weight,
+      };
+      return TextStyle(
+        fontFamily: 'BricolageGrotesque',
+        fontSize: size,
+        color: color,
+        fontWeight: adjustedWeight,
+        height: height,
+        letterSpacing: letterSpacing ?? -0.4,
+        fontStyle: style,
+        decoration: decoration,
+      );
+    }
     return GoogleFonts.instrumentSerif(
       fontSize: size,
       color: color,
@@ -79,7 +125,9 @@ abstract final class AppTypography {
   }) => serif(
     size: size,
     color: color,
-    weight: _useBricolage ? FontWeight.w800 : FontWeight.w400,
+    weight: _useBricolage
+        ? FontWeight.w800
+        : (_useClaySans ? FontWeight.w700 : FontWeight.w400),
     height: height,
     letterSpacing: letterSpacing,
   );
@@ -119,7 +167,7 @@ abstract final class AppTypography {
         shadows: shadows,
       );
     }
-    if (_useBricolage) {
+    if (_useBricolage || _useClaySans) {
       final adjustedWeight = switch (weight) {
         FontWeight.w400 => FontWeight.w500,
         FontWeight.w500 => FontWeight.w600,
@@ -163,8 +211,16 @@ abstract final class AppTypography {
   static TextStyle caption(Color color) => sans(
     size: 11,
     color: color,
-    letterSpacing: _useBricolage ? 1.1 : 1.32,
-    weight: _useBricolage ? FontWeight.w700 : FontWeight.w400,
+    letterSpacing: _useBricolage
+        ? 1.1
+        : (_useGlassSans
+              ? 0.9
+              : (_useClaySans ? 0.8 : 1.32)),
+    weight: _useBricolage
+        ? FontWeight.w700
+        : (_useGlassSans
+              ? FontWeight.w500
+              : (_useClaySans ? FontWeight.w600 : FontWeight.w400)),
     height: 1.2,
   );
 }

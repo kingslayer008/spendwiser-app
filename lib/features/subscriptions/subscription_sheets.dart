@@ -15,6 +15,8 @@ import '../../core/widgets/app_button.dart';
 import '../../core/widgets/app_icons.dart';
 import '../../core/widgets/app_pill.dart';
 import '../../core/widgets/app_select.dart';
+import '../../core/widgets/clay_surface.dart';
+import '../../core/widgets/glass_blur.dart';
 import '../../core/widgets/money_text.dart';
 import '../../core/widgets/premium_sheet.dart';
 import '../../core/widgets/pressable.dart';
@@ -1116,13 +1118,62 @@ class _SubscriptionSheetHost extends StatelessWidget {
     final c = context.spend;
     final s = context.skin;
     final media = MediaQuery.of(context);
-    return Padding(
-      padding: EdgeInsets.only(bottom: media.viewInsets.bottom),
-      child: Container(
+    final radius = BorderRadius.vertical(top: Radius.circular(s.sheetRadius));
+    final body = SafeArea(
+      top: false,
+      child: SingleChildScrollView(
+        physics: const BouncingScrollPhysics(),
+        padding: const EdgeInsets.fromLTRB(20, 14, 20, 34),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Center(
+              child: Container(
+                width: s.isNeobrutalism || s.isClay ? 48 : 40,
+                height: s.isNeobrutalism || s.isClay ? 5 : 4,
+                decoration: BoxDecoration(
+                  color: s.isNeobrutalism
+                      ? s.border
+                      : (s.isGlass ? c.glassEdge : c.c2),
+                  borderRadius: BorderRadius.circular(9),
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
+            form,
+          ],
+        ),
+      ),
+    );
+
+    final Widget sheet;
+    if (s.isClay) {
+      sheet = ConstrainedBox(
+        constraints: BoxConstraints(maxHeight: media.size.height * 0.9),
+        child: ClaySurface(
+          borderRadius: radius,
+          depth: 1.05,
+          shadows: s.cardShadow,
+          child: body,
+        ),
+      );
+    } else if (s.isGlass) {
+      sheet = ConstrainedBox(
+        constraints: BoxConstraints(maxHeight: media.size.height * 0.9),
+        child: GlassSurface(
+          borderRadius: radius,
+          tint: c.dark ? const Color(0x9E0D1433) : const Color(0xCCF6F8FF),
+          shadows: s.cardShadow,
+          child: body,
+        ),
+      );
+    } else {
+      sheet = Container(
         constraints: BoxConstraints(maxHeight: media.size.height * 0.9),
         decoration: BoxDecoration(
           color: c.c1,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(s.sheetRadius)),
+          borderRadius: radius,
           border: s.isNeobrutalism
               ? Border(
                   top: BorderSide(color: s.border, width: s.borderWidth),
@@ -1131,32 +1182,13 @@ class _SubscriptionSheetHost extends StatelessWidget {
                 )
               : Border(top: BorderSide(color: c.ln)),
         ),
-        child: SafeArea(
-          top: false,
-          child: SingleChildScrollView(
-            physics: const BouncingScrollPhysics(),
-            padding: const EdgeInsets.fromLTRB(20, 14, 20, 34),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Center(
-                  child: Container(
-                    width: s.isNeobrutalism ? 48 : 40,
-                    height: s.isNeobrutalism ? 5 : 4,
-                    decoration: BoxDecoration(
-                      color: s.isNeobrutalism ? s.border : c.c2,
-                      borderRadius: BorderRadius.circular(9),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 16),
-                form,
-              ],
-            ),
-          ),
-        ),
-      ),
+        child: body,
+      );
+    }
+
+    return Padding(
+      padding: EdgeInsets.only(bottom: media.viewInsets.bottom),
+      child: sheet,
     );
   }
 }

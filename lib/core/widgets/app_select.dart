@@ -6,6 +6,8 @@ import '../theme/app_colors.dart';
 import '../theme/app_typography.dart';
 import '../theme/skin/spend_skin.dart';
 import 'app_icons.dart';
+import 'clay_surface.dart';
+import 'glass_blur.dart';
 import 'pressable.dart';
 
 class AppSelectOption<T> {
@@ -181,88 +183,132 @@ class _AppSelectState<T> extends State<AppSelect<T>>
             child: Pressable(
               onTap: _toggle,
               scale: 0.985,
-              child: AnimatedContainer(
-                key: _fieldKey,
-                duration: const Duration(milliseconds: 180),
-                curve: Curves.easeOut,
-                height: 48,
-                padding: const EdgeInsets.symmetric(horizontal: 13),
-                decoration: BoxDecoration(
-                  color: c.c2,
-                  borderRadius: BorderRadius.circular(context.skin.inputRadius),
-                  border: Border.all(
-                    color: context.skin.isNeobrutalism
-                        ? context.skin.border
-                        : (_isOpen ? c.ac.withValues(alpha: 0.55) : c.ln),
-                    width: context.skin.isNeobrutalism
-                        ? context.skin.thinBorderWidth
-                        : 1,
-                  ),
-                  boxShadow: context.skin.isNeobrutalism
-                      ? (_isOpen
-                            ? context.skin.hardShadow(
-                                offset: const Offset(2, 2),
-                              )
-                            : null)
-                      : [
-                          BoxShadow(
-                            color: c.ac.withValues(
-                              alpha: _isOpen ? (c.dark ? 0.12 : 0.07) : 0,
-                            ),
-                            blurRadius: _isOpen ? 18 : 0,
-                            spreadRadius: -4,
-                          ),
-                        ],
-                ),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: AnimatedSwitcher(
-                        duration: const Duration(milliseconds: 180),
-                        switchInCurve: Curves.easeOut,
-                        switchOutCurve: Curves.easeIn,
-                        transitionBuilder: (child, animation) {
-                          return FadeTransition(
-                            opacity: animation,
-                            child: SlideTransition(
-                              position: Tween<Offset>(
-                                begin: const Offset(0, 0.16),
-                                end: Offset.zero,
-                              ).animate(animation),
-                              child: child,
-                            ),
-                          );
-                        },
-                        child: Text(
-                          label,
-                          key: ValueKey<Object?>(selected?.value),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: AppTypography.sans(
-                            size: 13,
-                            color: selected == null ? c.mu : c.tx,
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    AnimatedRotation(
-                      turns: _isOpen ? 0.5 : 0,
-                      duration: const Duration(milliseconds: 220),
-                      curve: Curves.easeOutCubic,
-                      child: SpendIcon(
-                        'chevronDown',
-                        size: 16,
-                        color: _isOpen ? c.ac : c.mu,
-                      ),
-                    ),
-                  ],
-                ),
+              child: _buildFieldBox(
+                context,
+                c: c,
+                selected: selected,
+                label: label,
               ),
             ),
           ),
         ),
       ),
+    );
+  }
+
+  Widget _buildFieldBox(
+    BuildContext context, {
+    required SpendColors c,
+    required AppSelectOption<T>? selected,
+    required String label,
+  }) {
+    final s = context.skin;
+    final fieldRadius = BorderRadius.circular(s.inputRadius);
+    final row = Row(
+      children: [
+        Expanded(
+          child: AnimatedSwitcher(
+            duration: const Duration(milliseconds: 180),
+            switchInCurve: Curves.easeOut,
+            switchOutCurve: Curves.easeIn,
+            transitionBuilder: (child, animation) {
+              return FadeTransition(
+                opacity: animation,
+                child: SlideTransition(
+                  position: Tween<Offset>(
+                    begin: const Offset(0, 0.16),
+                    end: Offset.zero,
+                  ).animate(animation),
+                  child: child,
+                ),
+              );
+            },
+            child: Text(
+              label,
+              key: ValueKey<Object?>(selected?.value),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: AppTypography.sans(
+                size: 13,
+                color: selected == null ? c.mu : c.tx,
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(width: 8),
+        AnimatedRotation(
+          turns: _isOpen ? 0.5 : 0,
+          duration: const Duration(milliseconds: 220),
+          curve: Curves.easeOutCubic,
+          child: SpendIcon(
+            'chevronDown',
+            size: 16,
+            color: _isOpen ? c.ac : c.mu,
+          ),
+        ),
+      ],
+    );
+
+    if (s.isClay) {
+      return SizedBox(
+        key: _fieldKey,
+        height: 48,
+        child: ClaySurface(
+          borderRadius: fieldRadius,
+          recessed: true,
+          depth: 0.65,
+          padding: const EdgeInsets.symmetric(horizontal: 13),
+          border: _isOpen
+              ? Border.all(color: c.ac.withValues(alpha: 0.6), width: 1.2)
+              : null,
+          child: row,
+        ),
+      );
+    }
+
+    if (s.isGlass) {
+      return SizedBox(
+        key: _fieldKey,
+        height: 48,
+        child: GlassSurface(
+          borderRadius: fieldRadius,
+          padding: const EdgeInsets.symmetric(horizontal: 13),
+          tint: c.c2,
+          showTopGlint: false,
+          borderWidth: _isOpen ? 1.25 : 1.0,
+          child: row,
+        ),
+      );
+    }
+
+    return AnimatedContainer(
+      key: _fieldKey,
+      duration: const Duration(milliseconds: 180),
+      curve: Curves.easeOut,
+      height: 48,
+      padding: const EdgeInsets.symmetric(horizontal: 13),
+      decoration: BoxDecoration(
+        color: c.c2,
+        borderRadius: fieldRadius,
+        border: Border.all(
+          color: s.isNeobrutalism
+              ? s.border
+              : (_isOpen ? c.ac.withValues(alpha: 0.55) : c.ln),
+          width: s.isNeobrutalism ? s.thinBorderWidth : 1,
+        ),
+        boxShadow: s.isNeobrutalism
+            ? (_isOpen ? s.hardShadow(offset: const Offset(2, 2)) : null)
+            : [
+                BoxShadow(
+                  color: c.ac.withValues(
+                    alpha: _isOpen ? (c.dark ? 0.12 : 0.07) : 0,
+                  ),
+                  blurRadius: _isOpen ? 18 : 0,
+                  spreadRadius: -4,
+                ),
+              ],
+      ),
+      child: row,
     );
   }
 
@@ -295,11 +341,109 @@ class _AppSelectState<T> extends State<AppSelect<T>>
   }
 
   Widget _buildMenu(BuildContext context, SpendColors c) {
+    final s = context.skin;
     final selected = _selected;
     final menuOffset = Tween<Offset>(
       begin: Offset(0, _openAbove ? 0.08 : -0.08),
       end: Offset.zero,
     ).animate(_menuCurve);
+
+    final scrollList = SingleChildScrollView(
+      padding: const EdgeInsets.all(6),
+      physics: const BouncingScrollPhysics(),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (widget.options.isEmpty)
+            Padding(
+              padding: const EdgeInsets.all(12),
+              child: Text(
+                widget.hint ?? 'No options',
+                style: AppTypography.sans(size: 13, color: c.mu),
+              ),
+            )
+          else
+            for (var i = 0; i < widget.options.length; i++)
+              _MenuOption<T>(
+                key: ValueKey<Object?>(widget.options[i].value),
+                option: widget.options[i],
+                selected: widget.options[i].value == selected?.value,
+                index: i,
+                count: widget.options.length,
+                animation: _animation,
+                onTap: () => _select(widget.options[i]),
+              ),
+        ],
+      ),
+    );
+
+    final menuRadius = BorderRadius.circular(
+      s.isNeobrutalism || s.isClay || s.isGlass ? s.cardRadius : 18,
+    );
+
+    final Widget menuPanel;
+    if (s.isGlass) {
+      menuPanel = ConstrainedBox(
+        constraints: BoxConstraints(maxHeight: _maxMenuHeight),
+        child: GlassSurface(
+          borderRadius: menuRadius,
+          tint: c.dark ? const Color(0x9E0D1433) : const Color(0xCCF4F7FF),
+          shadows: s.cardShadow,
+          child: scrollList,
+        ),
+      );
+    } else if (s.isClay) {
+      menuPanel = ConstrainedBox(
+        constraints: BoxConstraints(maxHeight: _maxMenuHeight),
+        child: ClaySurface(
+          borderRadius: menuRadius,
+          depth: 0.95,
+          child: scrollList,
+        ),
+      );
+    } else {
+      menuPanel = Container(
+        constraints: BoxConstraints(maxHeight: _maxMenuHeight),
+        decoration: BoxDecoration(
+          color: s.useGradients ? null : c.c1,
+          gradient: s.useGradients
+              ? LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: c.dark
+                      ? const [Color(0xFF23232B), Color(0xFF17171D)]
+                      : const [Color(0xFFFFFFFF), Color(0xFFF7F4EC)],
+                )
+              : null,
+          borderRadius: menuRadius,
+          border: Border.all(
+            color: s.isNeobrutalism
+                ? s.border
+                : (c.dark
+                      ? Colors.white.withValues(alpha: 0.1)
+                      : Colors.black.withValues(alpha: 0.08)),
+            width: s.isNeobrutalism ? s.borderWidth : 1,
+          ),
+          boxShadow: s.isNeobrutalism
+              ? s.cardShadow
+              : [
+                  BoxShadow(
+                    color: Colors.black.withValues(
+                      alpha: c.dark ? 0.38 : 0.14,
+                    ),
+                    blurRadius: 30,
+                    spreadRadius: -6,
+                    offset: const Offset(0, 16),
+                  ),
+                ],
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(17),
+          child: scrollList,
+        ),
+      );
+    }
+
     return SizedBox(
       width: _menuWidth,
       child: FadeTransition(
@@ -309,78 +453,7 @@ class _AppSelectState<T> extends State<AppSelect<T>>
           child: ScaleTransition(
             alignment: _menuAlignment,
             scale: _menuScale,
-            child: Container(
-              constraints: BoxConstraints(maxHeight: _maxMenuHeight),
-              decoration: BoxDecoration(
-                color: context.skin.useGradients ? null : c.c1,
-                gradient: context.skin.useGradients
-                    ? LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: c.dark
-                            ? const [Color(0xFF23232B), Color(0xFF17171D)]
-                            : const [Color(0xFFFFFFFF), Color(0xFFF7F4EC)],
-                      )
-                    : null,
-                borderRadius: BorderRadius.circular(
-                  context.skin.isNeobrutalism ? context.skin.cardRadius : 18,
-                ),
-                border: Border.all(
-                  color: context.skin.isNeobrutalism
-                      ? context.skin.border
-                      : (c.dark
-                            ? Colors.white.withValues(alpha: 0.1)
-                            : Colors.black.withValues(alpha: 0.08)),
-                  width: context.skin.isNeobrutalism
-                      ? context.skin.borderWidth
-                      : 1,
-                ),
-                boxShadow: context.skin.isNeobrutalism
-                    ? context.skin.cardShadow
-                    : [
-                        BoxShadow(
-                          color: Colors.black.withValues(
-                            alpha: c.dark ? 0.38 : 0.14,
-                          ),
-                          blurRadius: 30,
-                          spreadRadius: -6,
-                          offset: const Offset(0, 16),
-                        ),
-                      ],
-              ),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(17),
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.all(6),
-                  physics: const BouncingScrollPhysics(),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      if (widget.options.isEmpty)
-                        Padding(
-                          padding: const EdgeInsets.all(12),
-                          child: Text(
-                            widget.hint ?? 'No options',
-                            style: AppTypography.sans(size: 13, color: c.mu),
-                          ),
-                        )
-                      else
-                        for (var i = 0; i < widget.options.length; i++)
-                          _MenuOption<T>(
-                            key: ValueKey<Object?>(widget.options[i].value),
-                            option: widget.options[i],
-                            selected:
-                                widget.options[i].value == selected?.value,
-                            index: i,
-                            count: widget.options.length,
-                            animation: _animation,
-                            onTap: () => _select(widget.options[i]),
-                          ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
+            child: menuPanel,
           ),
         ),
       ),

@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
 import '../theme/skin/spend_skin.dart';
+import 'clay_surface.dart';
+import 'glass_blur.dart';
 import 'pressable.dart';
 
 /// 22px rounded surface with subtle border, glass gradient and soft shadow.
@@ -39,55 +41,96 @@ class AppCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.spend;
     final s = context.skin;
-    final effectiveRadius = s.isNeobrutalism && radius == 22
+    final effectiveRadius = (s.isNeobrutalism || s.isGlass || s.isClay) &&
+            radius == 22
         ? s.cardRadius
         : radius;
     final borderRadius = BorderRadius.circular(effectiveRadius);
-    final decoration = BoxDecoration(
-      color: gradient == null || !s.useGradients ? (color ?? c.c1) : null,
-      gradient: s.useGradients
-          ? (gradient ?? (c.dark ? c.cardGradient : null))
-          : null,
-      borderRadius: borderRadius,
-      border: border ?? Border.all(color: c.ln, width: s.borderWidth),
-      boxShadow: shadow
-          ? (s.isNeobrutalism
-                ? s.cardShadow
-                : [
-                    BoxShadow(
-                      color: c.shadow,
-                      blurRadius: 36,
-                      spreadRadius: -22,
-                      offset: const Offset(0, 16),
-                    ),
-                  ])
-          : null,
-    );
+    final effectiveGradient = s.useGradients
+        ? (gradient ?? ((c.dark || s.isGlass || s.isClay) ? c.cardGradient : null))
+        : null;
+    final shadowList = !shadow
+        ? null
+        : (s.isNeobrutalism || s.isGlass || s.isClay)
+        ? s.cardShadow
+        : [
+            BoxShadow(
+              color: c.shadow,
+              blurRadius: 36,
+              spreadRadius: -22,
+              offset: const Offset(0, 16),
+            ),
+          ];
 
-    Widget content = Container(
-      padding: padding,
-      decoration: decoration,
-      clipBehavior: clip ? Clip.antiAlias : Clip.none,
-      child: child,
-    );
-
+    Widget content;
     if (dashed) {
+      final dashedFill = s.isGlass
+          ? GlassBlur(
+              borderRadius: borderRadius,
+              child: Container(
+                padding: padding,
+                decoration: BoxDecoration(
+                  color: color ?? c.c1,
+                  borderRadius: borderRadius,
+                ),
+                child: child,
+              ),
+            )
+          : Container(
+              padding: padding,
+              decoration: BoxDecoration(
+                color: color ?? c.c1,
+                borderRadius: borderRadius,
+              ),
+              child: child,
+            );
       content = CustomPaint(
         painter: DashedRoundedBorderPainter(
-          color: s.isNeobrutalism ? s.border : c.mu.withValues(alpha: 0.55),
+          color: s.isNeobrutalism
+              ? s.border
+              : (s.isGlass ? c.glassEdge : c.mu.withValues(alpha: 0.55)),
           radius: effectiveRadius,
           dash: s.isNeobrutalism ? 7 : 5,
           gap: 5,
           strokeWidth: s.isNeobrutalism ? s.thinBorderWidth : 1,
         ),
-        child: Container(
-          padding: padding,
-          decoration: BoxDecoration(
-            color: color ?? c.c1,
-            borderRadius: borderRadius,
-          ),
-          child: child,
-        ),
+        child: dashedFill,
+      );
+    } else if (s.isGlass) {
+      content = GlassSurface(
+        borderRadius: borderRadius,
+        padding: padding,
+        tint: color,
+        gradient: gradient,
+        borderWidth: s.borderWidth,
+        shadows: shadowList,
+        clip: clip,
+        child: child,
+      );
+    } else if (s.isClay) {
+      content = ClaySurface(
+        borderRadius: borderRadius,
+        padding: padding,
+        color: color,
+        gradient: gradient,
+        shadows: shadow ? null : const <BoxShadow>[],
+        clip: clip,
+        border: border,
+        child: child,
+      );
+    } else {
+      final decoration = BoxDecoration(
+        color: gradient == null || !s.useGradients ? (color ?? c.c1) : null,
+        gradient: effectiveGradient,
+        borderRadius: borderRadius,
+        border: border ?? Border.all(color: c.ln, width: s.borderWidth),
+        boxShadow: shadowList,
+      );
+      content = Container(
+        padding: padding,
+        decoration: decoration,
+        clipBehavior: clip ? Clip.antiAlias : Clip.none,
+        child: child,
       );
     }
 
@@ -181,6 +224,73 @@ class GlowCard extends StatelessWidget {
           boxShadow: s.cardShadow,
         ),
         child: child,
+      );
+    }
+
+    if (s.isClay) {
+      final borderRadius = BorderRadius.circular(s.heroRadius);
+      return Padding(
+        padding: margin,
+        child: ClaySurface(
+          borderRadius: borderRadius,
+          depth: 1.15,
+          child: Stack(
+            children: [
+              Positioned.fill(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: RadialGradient(
+                      center: const Alignment(1, -1),
+                      radius: 1.35,
+                      colors: [
+                        glow.withValues(
+                          alpha: (c.dark ? 0.18 : 0.16) * glowStrength,
+                        ),
+                        glow.withValues(alpha: 0),
+                      ],
+                      stops: const [0, 0.72],
+                    ),
+                  ),
+                ),
+              ),
+              Padding(padding: padding, child: child),
+            ],
+          ),
+        ),
+      );
+    }
+
+    if (s.isGlass) {
+      final borderRadius = BorderRadius.circular(s.heroRadius);
+      return Padding(
+        padding: margin,
+        child: GlassSurface(
+          borderRadius: borderRadius,
+          borderWidth: s.borderWidth,
+          shadows: s.cardShadow,
+          child: Stack(
+            children: [
+              Positioned.fill(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: RadialGradient(
+                      center: const Alignment(1, -1),
+                      radius: 1.35,
+                      colors: [
+                        glow.withValues(
+                          alpha: (c.dark ? 0.28 : 0.22) * glowStrength,
+                        ),
+                        glow.withValues(alpha: 0.02 * glowStrength),
+                      ],
+                      stops: const [0, 0.72],
+                    ),
+                  ),
+                ),
+              ),
+              Padding(padding: padding, child: child),
+            ],
+          ),
+        ),
       );
     }
 

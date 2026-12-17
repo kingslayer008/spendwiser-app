@@ -130,6 +130,8 @@ class SpendColors extends ThemeExtension<SpendColors> {
     required this.co,
     required this.out,
     required this.dark,
+    this.glass = false,
+    this.clay = false,
   });
 
   final Color bg;
@@ -145,6 +147,12 @@ class SpendColors extends ThemeExtension<SpendColors> {
   final Color out;
   final bool dark;
 
+  /// True when the active skin is the frosted Glassmorphism skin.
+  final bool glass;
+
+  /// True when the active skin is the puffy pastel Claymorphism skin.
+  final bool clay;
+
   factory SpendColors.fromSkin(SpendSkin skin) => SpendColors(
     bg: skin.canvas,
     c1: skin.surface,
@@ -158,6 +166,8 @@ class SpendColors extends ThemeExtension<SpendColors> {
     co: skin.danger,
     out: skin.shadowColor,
     dark: skin.dark,
+    glass: skin.isGlass,
+    clay: skin.isClay,
   );
 
   factory SpendColors.dark(Color accent) => SpendColors(
@@ -194,19 +204,89 @@ class SpendColors extends ThemeExtension<SpendColors> {
       Theme.of(context).extension<SpendColors>() ??
       SpendColors.dark(AppColors.ac);
 
-  Color get glassTop =>
-      dark ? Colors.white.withValues(alpha: 0.065) : Colors.white;
-  Color get glassBottom =>
-      dark ? Colors.white.withValues(alpha: 0.02) : Colors.white;
+  Color get glassTop => glass
+      ? (dark
+            ? Colors.white.withValues(alpha: 0.16)
+            : Colors.white.withValues(alpha: 0.72))
+      : (dark ? Colors.white.withValues(alpha: 0.065) : Colors.white);
+  Color get glassBottom => glass
+      ? (dark
+            ? Colors.white.withValues(alpha: 0.04)
+            : Colors.white.withValues(alpha: 0.36))
+      : (dark ? Colors.white.withValues(alpha: 0.02) : Colors.white);
+
+  /// Specular highlight used on the edges of frosted glass panels.
+  Color get glassEdge => glass
+      ? (dark
+            ? Colors.white.withValues(alpha: 0.34)
+            : Colors.white.withValues(alpha: 0.90))
+      : ln;
+
+  /// Soft rim light along the edge of a clay surface.
+  Color get clayRim => dark
+      ? Colors.white.withValues(alpha: 0.10)
+      : Colors.white.withValues(alpha: 0.72);
   Color get shadow => dark
       ? Colors.black.withValues(alpha: 0.38)
-      : const Color(0xFF463714).withValues(alpha: 0.16);
+      : (clay
+            ? const Color(0xFF735FA8).withValues(alpha: 0.24)
+            : const Color(0xFF463714).withValues(alpha: 0.16));
 
-  LinearGradient get cardGradient => LinearGradient(
-    begin: Alignment.topLeft,
-    end: Alignment.bottomRight,
-    colors: [glassTop, glassBottom],
-  );
+  LinearGradient get cardGradient {
+    if (clay) {
+      return LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        stops: const [0, 0.52, 1],
+        colors: dark
+            ? [
+                Color.alphaBlend(
+                  Colors.white.withValues(alpha: 0.11),
+                  c1,
+                ),
+                c1,
+                Color.alphaBlend(
+                  Colors.black.withValues(alpha: 0.22),
+                  c1,
+                ),
+              ]
+            : [
+                Color.alphaBlend(
+                  Colors.white.withValues(alpha: 0.62),
+                  c1,
+                ),
+                c1,
+                Color.alphaBlend(
+                  const Color(0xFF9F8CD4).withValues(alpha: 0.16),
+                  c1,
+                ),
+              ],
+      );
+    }
+    if (glass) {
+      return LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: dark
+            ? [
+                Color.alphaBlend(
+                  Colors.white.withValues(alpha: 0.11),
+                  c1,
+                ),
+                c1.withValues(alpha: 0.14),
+              ]
+            : [
+                Colors.white.withValues(alpha: 0.72),
+                Colors.white.withValues(alpha: 0.36),
+              ],
+      );
+    }
+    return LinearGradient(
+      begin: Alignment.topLeft,
+      end: Alignment.bottomRight,
+      colors: [glassTop, glassBottom],
+    );
+  }
 
   LinearGradient get accentGradient => LinearGradient(
     begin: Alignment.topLeft,
@@ -236,6 +316,8 @@ class SpendColors extends ThemeExtension<SpendColors> {
     Color? co,
     Color? out,
     bool? dark,
+    bool? glass,
+    bool? clay,
   }) {
     return SpendColors(
       bg: bg ?? this.bg,
@@ -250,6 +332,8 @@ class SpendColors extends ThemeExtension<SpendColors> {
       co: co ?? this.co,
       out: out ?? this.out,
       dark: dark ?? this.dark,
+      glass: glass ?? this.glass,
+      clay: clay ?? this.clay,
     );
   }
 
@@ -269,6 +353,8 @@ class SpendColors extends ThemeExtension<SpendColors> {
       co: Color.lerp(co, other.co, t)!,
       out: Color.lerp(out, other.out, t)!,
       dark: t < 0.5 ? dark : other.dark,
+      glass: t < 0.5 ? glass : other.glass,
+      clay: t < 0.5 ? clay : other.clay,
     );
   }
 }

@@ -5,6 +5,8 @@ import '../theme/app_typography.dart';
 import '../theme/skin/spend_skin.dart';
 import '../utils/date_helpers.dart';
 import 'app_icons.dart';
+import 'clay_surface.dart';
+import 'glass_blur.dart';
 import 'pressable.dart';
 
 class MonthNavigator extends StatelessWidget {
@@ -66,10 +68,34 @@ class _NavButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.spend;
     final s = context.skin;
-    return Pressable(
-      onTap: onTap,
-      scale: 0.92,
-      child: Container(
+    final glyph = Center(
+      child: SpendIcon(icon, size: 16, color: color, strokeWidth: 1.8),
+    );
+
+    Widget button;
+    if (s.isClay) {
+      button = SizedBox(
+        width: 34,
+        height: 34,
+        child: ClaySurface(
+          borderRadius: BorderRadius.circular(99),
+          depth: 0.62,
+          child: glyph,
+        ),
+      );
+    } else if (s.isGlass) {
+      button = SizedBox(
+        width: 34,
+        height: 34,
+        child: GlassSurface(
+          borderRadius: BorderRadius.circular(99),
+          showTopGlint: false,
+          borderWidth: 1.0,
+          child: glyph,
+        ),
+      );
+    } else {
+      button = Container(
         width: 34,
         height: 34,
         decoration: BoxDecoration(
@@ -85,7 +111,9 @@ class _NavButton extends StatelessWidget {
         ),
         alignment: Alignment.center,
         child: SpendIcon(icon, size: 16, color: color, strokeWidth: 1.8),
-      ),
-    );
+      );
+    }
+
+    return Pressable(onTap: onTap, scale: 0.92, child: button);
   }
 }

@@ -105,7 +105,11 @@ abstract final class AppTheme {
         modalBackgroundColor: Colors.transparent,
         surfaceTintColor: Colors.transparent,
         modalBarrierColor: Colors.black.withValues(
-          alpha: skin.isNeobrutalism ? 0.65 : 0.55,
+          alpha: skin.isNeobrutalism
+              ? 0.65
+              : (skin.isGlass
+                    ? (dark ? 0.5 : 0.3)
+                    : (skin.isClay ? 0.4 : 0.55)),
         ),
         shape: const RoundedRectangleBorder(),
       ),
@@ -116,6 +120,10 @@ abstract final class AppTheme {
           borderRadius: BorderRadius.circular(skin.dialogRadius),
           side: skin.isNeobrutalism
               ? BorderSide(color: skin.border, width: skin.borderWidth)
+              : skin.isGlass
+              ? BorderSide(color: spend.glassEdge, width: 1.1)
+              : skin.isClay
+              ? BorderSide(color: spend.clayRim, width: 0.8)
               : BorderSide.none,
         ),
       ),
@@ -130,7 +138,7 @@ abstract final class AppTheme {
         space: 1,
       ),
       sliderTheme: SliderThemeData(
-        trackHeight: skin.isNeobrutalism ? 6 : 4,
+        trackHeight: skin.isNeobrutalism || skin.isClay ? 6 : 4,
         activeTrackColor: accent,
         inactiveTrackColor: spend.c2,
         thumbColor: accent,

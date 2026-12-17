@@ -41,6 +41,7 @@ class _PressableState extends State<Pressable> {
   @override
   Widget build(BuildContext context) {
     final s = context.skin;
+    final effectiveScale = s.isClay ? (widget.scale * 0.985) : widget.scale;
     final body = s.pressMovesIntoShadow
         ? AnimatedContainer(
             duration: const Duration(milliseconds: 90),
@@ -53,9 +54,11 @@ class _PressableState extends State<Pressable> {
             child: widget.child,
           )
         : AnimatedScale(
-            scale: _pressed ? widget.scale : 1,
-            duration: const Duration(milliseconds: 110),
-            curve: Curves.easeOut,
+            scale: _pressed ? effectiveScale : 1,
+            duration: Duration(milliseconds: s.isClay ? 140 : 110),
+            curve: s.isClay
+                ? (_pressed ? Curves.easeOut : Curves.easeOutBack)
+                : Curves.easeOut,
             child: widget.child,
           );
 

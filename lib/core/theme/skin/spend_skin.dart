@@ -51,6 +51,7 @@ class SpendSkin extends ThemeExtension<SpendSkin> {
     required this.useBlur,
     required this.useGradients,
     required this.useAtmosphere,
+    required this.blurSigma,
     required this.bentoLayout,
     required this.pressMovesIntoShadow,
     required this.chartBarOutlineWidth,
@@ -111,6 +112,9 @@ class SpendSkin extends ThemeExtension<SpendSkin> {
   final bool useBlur;
   final bool useGradients;
   final bool useAtmosphere;
+
+  /// Blur sigma used for frosted glass backdrops (nav, sheets, glass cards).
+  final double blurSigma;
   final bool bentoLayout;
   final bool pressMovesIntoShadow;
   final double chartBarOutlineWidth;
@@ -118,6 +122,8 @@ class SpendSkin extends ThemeExtension<SpendSkin> {
 
   bool get isNeobrutalism => id == AppSkinId.neobrutalism;
   bool get isClassic => id == AppSkinId.classic;
+  bool get isGlass => id == AppSkinId.glassmorphism;
+  bool get isClay => id == AppSkinId.claymorphism;
 
   /// Picks a deterministic flat saturated fill for bento tiles in Neobrutalism,
   /// or returns [fallback] (usually [surface]) in Classic.
@@ -184,6 +190,7 @@ class SpendSkin extends ThemeExtension<SpendSkin> {
     bool? useBlur,
     bool? useGradients,
     bool? useAtmosphere,
+    double? blurSigma,
     bool? bentoLayout,
     bool? pressMovesIntoShadow,
     double? chartBarOutlineWidth,
@@ -231,6 +238,7 @@ class SpendSkin extends ThemeExtension<SpendSkin> {
     useBlur: useBlur ?? this.useBlur,
     useGradients: useGradients ?? this.useGradients,
     useAtmosphere: useAtmosphere ?? this.useAtmosphere,
+    blurSigma: blurSigma ?? this.blurSigma,
     bentoLayout: bentoLayout ?? this.bentoLayout,
     pressMovesIntoShadow: pressMovesIntoShadow ?? this.pressMovesIntoShadow,
     chartBarOutlineWidth: chartBarOutlineWidth ?? this.chartBarOutlineWidth,
@@ -290,6 +298,7 @@ extension SpendSkinContext on BuildContext {
         useBlur: true,
         useGradients: true,
         useAtmosphere: true,
+        blurSigma: 18,
         bentoLayout: false,
         pressMovesIntoShadow: false,
         chartBarOutlineWidth: 0,

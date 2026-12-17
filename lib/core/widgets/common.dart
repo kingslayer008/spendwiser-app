@@ -7,6 +7,8 @@ import '../utils/currency_formatter.dart';
 import 'app_button.dart';
 import 'app_card.dart';
 import 'app_icons.dart';
+import 'clay_surface.dart';
+import 'glass_blur.dart';
 import 'money_text.dart';
 
 class ScreenScroll extends StatelessWidget {
@@ -167,6 +169,29 @@ class EmptyState extends StatelessWidget {
       );
     }
 
+    if (s.isClay) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        child: ClaySurface(
+          borderRadius: BorderRadius.circular(s.cardRadius),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 28),
+          child: Center(child: content),
+        ),
+      );
+    }
+
+    if (s.isGlass) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        child: GlassSurface(
+          borderRadius: BorderRadius.circular(s.cardRadius),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 28),
+          shadows: s.cardShadow,
+          child: Center(child: content),
+        ),
+      );
+    }
+
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 34),
       alignment: Alignment.center,
@@ -204,6 +229,83 @@ class MetricTile extends StatelessWidget {
     final c = context.spend;
     final s = context.skin;
     final fgLabel = labelColor ?? c.mu;
+    final tileContent = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            if (icon != null) ...[
+              SpendIcon(icon!, size: 12, color: fgLabel, strokeWidth: 1.7),
+              const SizedBox(width: 5),
+            ],
+            Flexible(
+              child: Text(
+                label.toUpperCase(),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppTypography.sans(
+                  size: 10,
+                  color: fgLabel,
+                  letterSpacing: 1.0,
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 3),
+        FittedBox(
+          alignment: Alignment.centerLeft,
+          fit: BoxFit.scaleDown,
+          child: amount == null
+              ? Text(
+                  value!,
+                  style: AppTypography.serif(
+                    size: 22,
+                    color: valueColor ?? c.tx,
+                    height: 1.1,
+                  ),
+                )
+              : AnimatedAmount(
+                  value: amount!,
+                  formatter: formatter ?? rupee,
+                  style: AppTypography.serif(
+                    size: 22,
+                    color: valueColor ?? c.tx,
+                    height: 1.1,
+                  ),
+                ),
+        ),
+      ],
+    );
+
+    if (s.isClay) {
+      return ClaySurface(
+        borderRadius: BorderRadius.circular(s.tileRadius),
+        padding: padding,
+        depth: 0.78,
+        color: backgroundColor,
+        child: tileContent,
+      );
+    }
+
+    if (s.isGlass) {
+      return GlassSurface(
+        borderRadius: BorderRadius.circular(s.tileRadius),
+        padding: padding,
+        tint: backgroundColor,
+        showTopGlint: false,
+        shadows: [
+          BoxShadow(
+            color: s.shadowColor.withValues(alpha: c.dark ? 0.25 : 0.08),
+            blurRadius: 18,
+            spreadRadius: -6,
+            offset: const Offset(0, 8),
+          ),
+        ],
+        child: tileContent,
+      );
+    }
+
     return Container(
       padding: padding,
       decoration: BoxDecoration(
@@ -211,61 +313,16 @@ class MetricTile extends StatelessWidget {
         borderRadius: BorderRadius.circular(s.isNeobrutalism ? s.tileRadius : 18),
         border: Border.all(
           color: s.isNeobrutalism ? s.border : c.ln,
-          width: s.borderWidth,
+          width: s.isNeobrutalism ? s.borderWidth : 1,
         ),
         gradient: s.useGradients && c.dark && backgroundColor == null
             ? c.cardGradient
             : null,
-        boxShadow: s.isNeobrutalism ? s.hardShadow(offset: const Offset(3, 3)) : null,
+        boxShadow: s.isNeobrutalism
+            ? s.hardShadow(offset: const Offset(3, 3))
+            : null,
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              if (icon != null) ...[
-                SpendIcon(icon!, size: 12, color: fgLabel, strokeWidth: 1.7),
-                const SizedBox(width: 5),
-              ],
-              Flexible(
-                child: Text(
-                  label.toUpperCase(),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTypography.sans(
-                    size: 10,
-                    color: fgLabel,
-                    letterSpacing: 1.0,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 3),
-          FittedBox(
-            alignment: Alignment.centerLeft,
-            fit: BoxFit.scaleDown,
-            child: amount == null
-                ? Text(
-                    value!,
-                    style: AppTypography.serif(
-                      size: 22,
-                      color: valueColor ?? c.tx,
-                      height: 1.1,
-                    ),
-                  )
-                : AnimatedAmount(
-                    value: amount!,
-                    formatter: formatter ?? rupee,
-                    style: AppTypography.serif(
-                      size: 22,
-                      color: valueColor ?? c.tx,
-                      height: 1.1,
-                    ),
-                  ),
-          ),
-        ],
-      ),
+      child: tileContent,
     );
   }
 }

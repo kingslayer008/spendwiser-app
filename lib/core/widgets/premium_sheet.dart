@@ -6,6 +6,8 @@ import '../theme/app_typography.dart';
 import '../theme/skin/spend_skin.dart';
 import 'app_icons.dart';
 import 'app_toggle.dart';
+import 'clay_surface.dart';
+import 'glass_blur.dart';
 
 class PremiumSheetHeader extends StatelessWidget {
   const PremiumSheetHeader({
@@ -163,29 +165,113 @@ class _PremiumFieldState extends State<PremiumField> {
             height: 1.1,
           )
         : AppTypography.sans(size: 14, color: c.tx);
+    final s = context.skin;
+    final fieldRadius = BorderRadius.circular(
+      s.isNeobrutalism || s.isClay || s.isGlass ? s.inputRadius : 16,
+    );
+    final fieldPad = EdgeInsets.symmetric(
+      horizontal: 14,
+      vertical: widget.large ? 12 : 14,
+    );
+    final row = Row(
+      crossAxisAlignment: multiline
+          ? CrossAxisAlignment.start
+          : CrossAxisAlignment.center,
+      children: [
+        if (widget.icon != null) ...[
+          SpendIcon(widget.icon!, size: 17, color: c.mu),
+          const SizedBox(width: 10),
+        ],
+        Expanded(
+          child: TextField(
+            controller: widget.controller,
+            focusNode: _focus,
+            enabled: widget.enabled,
+            autofocus: widget.autofocus,
+            keyboardType: widget.number
+                ? const TextInputType.numberWithOptions(decimal: true)
+                : TextInputType.text,
+            inputFormatters: [
+              if (widget.number)
+                FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
+              if (widget.maxLength != null)
+                LengthLimitingTextInputFormatter(widget.maxLength),
+            ],
+            maxLines: widget.maxLines,
+            minLines: multiline ? widget.maxLines : 1,
+            textCapitalization: widget.capitalization,
+            textInputAction: widget.textInputAction,
+            onChanged: widget.onChanged,
+            style: base,
+            decoration: InputDecoration(
+              isDense: true,
+              contentPadding: EdgeInsets.zero,
+              border: InputBorder.none,
+              hintText: widget.hint,
+              hintStyle: AppTypography.sans(
+                size: widget.large ? 15 : 14,
+                color: c.mu,
+              ),
+              prefixText: widget.prefix,
+              prefixStyle: AppTypography.serif(
+                size: widget.large ? 26 : 15,
+                color: c.mu,
+              ),
+              suffixText: widget.suffix,
+              suffixStyle: AppTypography.sans(size: 12, color: c.mu),
+            ),
+          ),
+        ),
+      ],
+    );
+
+    if (s.isClay) {
+      return ClaySurface(
+        borderRadius: fieldRadius,
+        recessed: true,
+        depth: 0.68,
+        padding: fieldPad,
+        border: _focused
+            ? Border.all(color: c.ac.withValues(alpha: 0.65), width: 1.4)
+            : null,
+        child: row,
+      );
+    }
+
+    if (s.isGlass) {
+      return GlassSurface(
+        borderRadius: fieldRadius,
+        padding: fieldPad,
+        tint: c.c2,
+        showTopGlint: false,
+        borderWidth: _focused ? 1.35 : 1.0,
+        shadows: _focused
+            ? [
+                BoxShadow(
+                  color: c.ac.withValues(alpha: 0.14),
+                  blurRadius: 18,
+                  spreadRadius: -4,
+                ),
+              ]
+            : null,
+        child: row,
+      );
+    }
+
     return AnimatedContainer(
       duration: const Duration(milliseconds: 160),
-      padding: EdgeInsets.symmetric(
-        horizontal: 14,
-        vertical: widget.large ? 12 : 14,
-      ),
+      padding: fieldPad,
       decoration: BoxDecoration(
         color: c.c2,
-        borderRadius: BorderRadius.circular(
-          context.skin.isNeobrutalism ? context.skin.inputRadius : 16,
-        ),
+        borderRadius: fieldRadius,
         border: Border.all(
-          color: context.skin.isNeobrutalism
-              ? context.skin.border
+          color: s.isNeobrutalism
+              ? s.border
               : (_focused ? c.ac.withValues(alpha: 0.55) : c.ln),
-          width: context.skin.isNeobrutalism
-              ? context.skin.thinBorderWidth
-              : (_focused ? 1.2 : 1),
+          width: s.isNeobrutalism ? s.thinBorderWidth : (_focused ? 1.2 : 1),
         ),
-        boxShadow: context.skin.isNeobrutalism
-            ? (_focused
-                  ? context.skin.hardShadow(offset: const Offset(2, 2))
-                  : null)
+        boxShadow: s.isNeobrutalism
+            ? (_focused ? s.hardShadow(offset: const Offset(2, 2)) : null)
             : (_focused
                   ? [
                       BoxShadow(
@@ -196,57 +282,7 @@ class _PremiumFieldState extends State<PremiumField> {
                     ]
                   : null),
       ),
-      child: Row(
-        crossAxisAlignment: multiline
-            ? CrossAxisAlignment.start
-            : CrossAxisAlignment.center,
-        children: [
-          if (widget.icon != null) ...[
-            SpendIcon(widget.icon!, size: 17, color: c.mu),
-            const SizedBox(width: 10),
-          ],
-          Expanded(
-            child: TextField(
-              controller: widget.controller,
-              focusNode: _focus,
-              enabled: widget.enabled,
-              autofocus: widget.autofocus,
-              keyboardType: widget.number
-                  ? const TextInputType.numberWithOptions(decimal: true)
-                  : TextInputType.text,
-              inputFormatters: [
-                if (widget.number)
-                  FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
-                if (widget.maxLength != null)
-                  LengthLimitingTextInputFormatter(widget.maxLength),
-              ],
-              maxLines: widget.maxLines,
-              minLines: multiline ? widget.maxLines : 1,
-              textCapitalization: widget.capitalization,
-              textInputAction: widget.textInputAction,
-              onChanged: widget.onChanged,
-              style: base,
-              decoration: InputDecoration(
-                isDense: true,
-                contentPadding: EdgeInsets.zero,
-                border: InputBorder.none,
-                hintText: widget.hint,
-                hintStyle: AppTypography.sans(
-                  size: widget.large ? 15 : 14,
-                  color: c.mu,
-                ),
-                prefixText: widget.prefix,
-                prefixStyle: AppTypography.serif(
-                  size: widget.large ? 26 : 15,
-                  color: c.mu,
-                ),
-                suffixText: widget.suffix,
-                suffixStyle: AppTypography.sans(size: 12, color: c.mu),
-              ),
-            ),
-          ),
-        ],
-      ),
+      child: row,
     );
   }
 }
@@ -274,6 +310,76 @@ class PremiumSummaryCard extends StatelessWidget {
     final c = context.spend;
     final s = context.skin;
     final tint = accent ?? c.ac;
+    final cardRow = Row(
+      children: [
+        IconTile(icon: icon, color: tint, size: 40, backgroundOpacity: 0.12),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                eyebrow.toUpperCase(),
+                style: AppTypography.sans(
+                  size: 10,
+                  color: c.mu,
+                  letterSpacing: 1.0,
+                ),
+              ),
+              const SizedBox(height: 3),
+              FittedBox(
+                alignment: Alignment.centerLeft,
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  value,
+                  style: AppTypography.serif(
+                    size: 28,
+                    color: c.tx,
+                    height: 1.02,
+                  ),
+                ),
+              ),
+              if (caption != null) ...[
+                const SizedBox(height: 2),
+                Text(
+                  caption!,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTypography.sans(size: 11, color: c.mu),
+                ),
+              ],
+            ],
+          ),
+        ),
+        if (trailing != null) ...[const SizedBox(width: 8), trailing!],
+      ],
+    );
+
+    if (s.isClay) {
+      return ClaySurface(
+        borderRadius: BorderRadius.circular(s.cardRadius),
+        padding: const EdgeInsets.all(16),
+        color: Color.alphaBlend(
+          tint.withValues(alpha: c.dark ? 0.16 : 0.12),
+          c.c1,
+        ),
+        child: cardRow,
+      );
+    }
+
+    if (s.isGlass) {
+      return GlassSurface(
+        borderRadius: BorderRadius.circular(s.cardRadius),
+        padding: const EdgeInsets.all(16),
+        tint: Color.alphaBlend(
+          tint.withValues(alpha: c.dark ? 0.14 : 0.10),
+          c.c1,
+        ),
+        shadows: s.cardShadow,
+        child: cardRow,
+      );
+    }
+
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -295,50 +401,7 @@ class PremiumSummaryCard extends StatelessWidget {
         ),
         boxShadow: s.isNeobrutalism ? s.cardShadow : null,
       ),
-      child: Row(
-        children: [
-          IconTile(icon: icon, color: tint, size: 40, backgroundOpacity: 0.12),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  eyebrow.toUpperCase(),
-                  style: AppTypography.sans(
-                    size: 10,
-                    color: c.mu,
-                    letterSpacing: 1.0,
-                  ),
-                ),
-                const SizedBox(height: 3),
-                FittedBox(
-                  alignment: Alignment.centerLeft,
-                  fit: BoxFit.scaleDown,
-                  child: Text(
-                    value,
-                    style: AppTypography.serif(
-                      size: 28,
-                      color: c.tx,
-                      height: 1.02,
-                    ),
-                  ),
-                ),
-                if (caption != null) ...[
-                  const SizedBox(height: 2),
-                  Text(
-                    caption!,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppTypography.sans(size: 11, color: c.mu),
-                  ),
-                ],
-              ],
-            ),
-          ),
-          if (trailing != null) ...[const SizedBox(width: 8), trailing!],
-        ],
-      ),
+      child: cardRow,
     );
   }
 }
@@ -389,6 +452,41 @@ class PremiumNotice extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.spend;
     final s = context.skin;
+    final row = Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SpendIcon(icon, size: 15, color: c.mu),
+        const SizedBox(width: 9),
+        Expanded(
+          child: Text(
+            text,
+            style: AppTypography.sans(size: 11, color: c.mu, height: 1.4),
+          ),
+        ),
+      ],
+    );
+
+    if (s.isClay) {
+      return ClaySurface(
+        borderRadius: BorderRadius.circular(s.tileRadius),
+        recessed: true,
+        depth: 0.52,
+        padding: const EdgeInsets.all(12),
+        child: row,
+      );
+    }
+
+    if (s.isGlass) {
+      return GlassSurface(
+        borderRadius: BorderRadius.circular(s.tileRadius),
+        padding: const EdgeInsets.all(12),
+        tint: c.c2,
+        showTopGlint: false,
+        borderWidth: 1.0,
+        child: row,
+      );
+    }
+
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
@@ -399,19 +497,7 @@ class PremiumNotice extends StatelessWidget {
           width: s.isNeobrutalism ? s.thinBorderWidth : 1,
         ),
       ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SpendIcon(icon, size: 15, color: c.mu),
-          const SizedBox(width: 9),
-          Expanded(
-            child: Text(
-              text,
-              style: AppTypography.sans(size: 11, color: c.mu, height: 1.4),
-            ),
-          ),
-        ],
-      ),
+      child: row,
     );
   }
 }

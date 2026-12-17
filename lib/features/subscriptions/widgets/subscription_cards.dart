@@ -27,6 +27,128 @@ class _SubscriptionHeroCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.spend;
     final s = context.skin;
+    final content = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              'MONTHLY COMMITMENT',
+              style: AppTypography.sans(
+                size: 11,
+                color: c.aci.withValues(alpha: 0.8),
+                letterSpacing: 1.2,
+                weight: FontWeight.w600,
+              ),
+            ),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+              decoration: BoxDecoration(
+                color: c.aci.withValues(alpha: 0.15),
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: Text(
+                '${rupee(yearlyTotal)} / yr',
+                style: AppTypography.sans(
+                  size: 11,
+                  color: c.aci,
+                  weight: FontWeight.w600,
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 6),
+        AnimatedAmount(
+          value: monthlyTotal,
+          style: AppTypography.serif(
+            size: 44,
+            color: c.aci,
+            height: 1.05,
+            weight: FontWeight.w500,
+          ),
+        ),
+        const SizedBox(height: 14),
+        Wrap(
+          spacing: 8,
+          runSpacing: 6,
+          children: [
+            _HeroBadge(
+              icon: 'check',
+              text: '$activeCount active',
+              color: c.aci,
+            ),
+            if (pausedCount > 0)
+              _HeroBadge(
+                icon: 'pause',
+                text: '$pausedCount paused',
+                color: c.aci.withValues(alpha: 0.7),
+              ),
+            if (dueSoonCount > 0)
+              _HeroBadge(
+                icon: 'bell',
+                text: '$dueSoonCount renews this week (${rupee(dueSoonTotal)})',
+                color: Colors.amberAccent,
+                isWarning: true,
+              ),
+          ],
+        ),
+      ],
+    );
+
+    if (s.isClay) {
+      return ClaySurface(
+        borderRadius: BorderRadius.circular(s.heroRadius),
+        padding: const EdgeInsets.all(18),
+        depth: 1.1,
+        color: c.ac,
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          stops: const [0, 0.5, 1],
+          colors: [
+            Color.alphaBlend(Colors.white.withValues(alpha: 0.25), c.ac),
+            c.ac,
+            Color.lerp(c.ac, const Color(0xFF4338CA), 0.35)!,
+          ],
+        ),
+        shadows: [
+          BoxShadow(
+            color: c.ac.withValues(alpha: 0.30),
+            blurRadius: 24,
+            offset: const Offset(0, 12),
+            spreadRadius: -4,
+          ),
+        ],
+        child: content,
+      );
+    }
+
+    if (s.isGlass) {
+      return GlassSurface(
+        borderRadius: BorderRadius.circular(s.heroRadius),
+        padding: const EdgeInsets.all(18),
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            c.ac.withValues(alpha: 0.88),
+            Color.lerp(c.ac, c.ac2, 0.45)!.withValues(alpha: 0.78),
+          ],
+        ),
+        shadows: [
+          BoxShadow(
+            color: c.ac.withValues(alpha: 0.28),
+            blurRadius: 28,
+            offset: const Offset(0, 12),
+            spreadRadius: -4,
+          ),
+        ],
+        child: content,
+      );
+    }
+
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
@@ -55,75 +177,7 @@ class _SubscriptionHeroCard extends StatelessWidget {
                 ),
               ],
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                'MONTHLY COMMITMENT',
-                style: AppTypography.sans(
-                  size: 11,
-                  color: c.aci.withValues(alpha: 0.8),
-                  letterSpacing: 1.2,
-                  weight: FontWeight.w600,
-                ),
-              ),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                decoration: BoxDecoration(
-                  color: c.aci.withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: Text(
-                  '${rupee(yearlyTotal)} / yr',
-                  style: AppTypography.sans(
-                    size: 11,
-                    color: c.aci,
-                    weight: FontWeight.w600,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 6),
-          AnimatedAmount(
-            value: monthlyTotal,
-            style: AppTypography.serif(
-              size: 44,
-              color: c.aci,
-              height: 1.05,
-              weight: FontWeight.w500,
-            ),
-          ),
-          const SizedBox(height: 14),
-          Wrap(
-            spacing: 8,
-            runSpacing: 6,
-            children: [
-              _HeroBadge(
-                icon: 'check',
-                text: '$activeCount active',
-                color: c.aci,
-              ),
-              if (pausedCount > 0)
-                _HeroBadge(
-                  icon: 'pause',
-                  text: '$pausedCount paused',
-                  color: c.aci.withValues(alpha: 0.7),
-                ),
-              if (dueSoonCount > 0)
-                _HeroBadge(
-                  icon: 'bell',
-                  text: '$dueSoonCount renews this week (${rupee(dueSoonTotal)})',
-                  color: Colors.amberAccent,
-                  isWarning: true,
-                ),
-            ],
-          ),
-        ],
-      ),
+      child: content,
     );
   }
 }
@@ -191,13 +245,9 @@ class _RecurringHeroBanner extends StatelessWidget {
     final c = context.spend;
     final isPositive = netRecurring >= 0;
 
-    return Container(
+    return AppCard(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: c.c1,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: c.ln),
-      ),
+      margin: EdgeInsets.zero,
       child: Column(
         children: [
           Row(

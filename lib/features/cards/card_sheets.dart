@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/state/providers.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
+import '../../core/theme/skin/spend_skin.dart';
 import '../../core/utils/currency_formatter.dart';
 import '../../core/utils/date_helpers.dart';
 import '../../core/widgets/app_bottom_sheet.dart';
@@ -12,7 +13,9 @@ import '../../core/widgets/app_pill.dart';
 import '../../core/widgets/app_select.dart';
 import '../../core/widgets/app_icons.dart';
 import '../../core/widgets/common.dart';
+import '../../core/widgets/clay_surface.dart';
 import '../../core/widgets/field_label.dart';
+import '../../core/widgets/glass_blur.dart';
 import '../../core/widgets/premium_sheet.dart';
 import '../../core/widgets/money_text.dart';
 import '../../core/widgets/pressable.dart';
@@ -534,50 +537,73 @@ class _PaymentActionSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.spend;
-    return SafeArea(
-      top: false,
-      child: Container(
-        margin: const EdgeInsets.all(10),
-        decoration: BoxDecoration(
-          color: c.c1,
-          borderRadius: BorderRadius.circular(24),
-          border: Border.all(color: c.ln),
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const SizedBox(height: 12),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Row(
-                children: [
-                  Text(
-                    '${rupee(payment.amount)} · ${dayLabel(payment.date)}',
-                    style: AppTypography.sans(size: 14, color: c.tx),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 6),
-            ListTile(
-              leading: SpendIcon('trash', size: 18, color: c.co),
-              title: Text(
-                'Delete payment',
-                style: AppTypography.sans(size: 14, color: c.co),
-              ),
-              onTap: () => Navigator.of(context).pop('delete'),
-            ),
-            ListTile(
-              leading: SpendIcon('refresh', size: 18, color: c.tx),
-              title: Text(
-                'Correct amount',
+    final s = context.skin;
+    final radius = BorderRadius.circular(24);
+    final body = Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const SizedBox(height: 12),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: Row(
+            children: [
+              Text(
+                '${rupee(payment.amount)} · ${dayLabel(payment.date)}',
                 style: AppTypography.sans(size: 14, color: c.tx),
               ),
-              onTap: () => Navigator.of(context).pop('edit'),
-            ),
-            const SizedBox(height: 6),
-          ],
+            ],
+          ),
         ),
+        const SizedBox(height: 6),
+        ListTile(
+          leading: SpendIcon('trash', size: 18, color: c.co),
+          title: Text(
+            'Delete payment',
+            style: AppTypography.sans(size: 14, color: c.co),
+          ),
+          onTap: () => Navigator.of(context).pop('delete'),
+        ),
+        ListTile(
+          leading: SpendIcon('refresh', size: 18, color: c.tx),
+          title: Text(
+            'Correct amount',
+            style: AppTypography.sans(size: 14, color: c.tx),
+          ),
+          onTap: () => Navigator.of(context).pop('edit'),
+        ),
+        const SizedBox(height: 6),
+      ],
+    );
+
+    final Widget sheet;
+    if (s.isGlass) {
+      sheet = GlassSurface(
+        borderRadius: radius,
+        tint: c.dark ? const Color(0x9E0D1433) : const Color(0xCCF6F8FF),
+        shadows: s.cardShadow,
+        child: body,
+      );
+    } else if (s.isClay) {
+      sheet = ClaySurface(borderRadius: radius, depth: 0.95, child: body);
+    } else {
+      sheet = Container(
+        decoration: BoxDecoration(
+          color: c.c1,
+          borderRadius: radius,
+          border: Border.all(
+            color: s.isNeobrutalism ? s.border : c.ln,
+            width: s.borderWidth,
+          ),
+        ),
+        child: body,
+      );
+    }
+
+    return SafeArea(
+      top: false,
+      child: Padding(
+        padding: const EdgeInsets.all(10),
+        child: sheet,
       ),
     );
   }

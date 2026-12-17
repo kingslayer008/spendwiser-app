@@ -41,6 +41,16 @@ abstract final class SkinRegistry {
         accent: accent,
         font: font,
       ),
+      AppSkinId.glassmorphism => _buildGlassmorphism(
+        dark: dark,
+        accent: accent,
+        font: font,
+      ),
+      AppSkinId.claymorphism => _buildClaymorphism(
+        dark: dark,
+        accent: accent,
+        font: font,
+      ),
     };
   }
 
@@ -129,6 +139,7 @@ abstract final class SkinRegistry {
       useBlur: true,
       useGradients: true,
       useAtmosphere: true,
+      blurSigma: 18,
       bentoLayout: false,
       pressMovesIntoShadow: false,
       chartBarOutlineWidth: 0,
@@ -225,10 +236,239 @@ abstract final class SkinRegistry {
       useBlur: false,
       useGradients: false,
       useAtmosphere: false,
+      blurSigma: 0,
       bentoLayout: true,
       pressMovesIntoShadow: true,
       chartBarOutlineWidth: 2.5,
       chartBarRadius: 4,
+    );
+  }
+
+  static SpendSkin _buildGlassmorphism({
+    required bool dark,
+    required Color accent,
+    required AppFontMode font,
+  }) {
+    final normalizedAccent = AppColors.normalizeAccent(accent);
+    // Iridescent companion to the chosen accent, leaning toward cyan for a
+    // luminous refractive gradient even with the default lime accent.
+    final secondary = Color.lerp(
+      AppColors.accentSecondary(normalizedAccent),
+      const Color(0xFF6EE7FF),
+      dark ? 0.50 : 0.35,
+    )!;
+    final shadow = dark
+        ? Colors.black.withValues(alpha: 0.42)
+        : const Color(0xFF283A73).withValues(alpha: 0.14);
+
+    final bodyFamily = switch (font) {
+      AppFontMode.dmSans => 'DMSans',
+      AppFontMode.serif => 'InstrumentSerif',
+      AppFontMode.mono => 'monospace',
+    };
+    final displayFamily = switch (font) {
+      AppFontMode.mono => 'monospace',
+      _ => 'DMSans',
+    };
+
+    return SpendSkin(
+      id: AppSkinId.glassmorphism,
+      dark: dark,
+      canvas: dark ? const Color(0xFF050816) : const Color(0xFFEBF0FF),
+      // Low-opacity frosted panes let the aurora orbs refract visibly behind
+      // BackdropFilter while keeping foreground text crisp and legible.
+      surface: dark
+          ? const Color(0x2E16214D)
+          : const Color(0x8AFFFFFF),
+      surfaceAlt: dark
+          ? const Color(0x3D213068)
+          : const Color(0x66E4ECFF),
+      ink: dark ? const Color(0xFFF6F9FF) : const Color(0xFF0E1738),
+      muted: dark ? const Color(0xFFB3BEDF) : const Color(0xFF4E5B84),
+      border: dark ? const Color(0x4DFFFFFF) : const Color(0x99FFFFFF),
+      primary: normalizedAccent,
+      primarySecondary: secondary,
+      onPrimary: dark ? const Color(0xFF050D1E) : AppColors.aci,
+      danger: const Color(0xFFFF6B8B),
+      positive: const Color(0xFF4ADE80),
+      warning: const Color(0xFFFFD86B),
+      info: const Color(0xFF6EE7FF),
+      shadowColor: shadow,
+      bentoPalette: const [],
+      bentoInk: neoInk,
+      displayFont: displayFamily,
+      bodyFont: bodyFamily,
+      displayWeight: FontWeight.w600,
+      headingWeight: FontWeight.w600,
+      bodyWeight: FontWeight.w500,
+      labelWeight: FontWeight.w600,
+      cardRadius: 26,
+      heroRadius: 32,
+      tileRadius: 20,
+      buttonRadius: 20,
+      inputRadius: 16,
+      pillRadius: 99,
+      sheetRadius: 34,
+      dialogRadius: 26,
+      borderWidth: 1.15,
+      thinBorderWidth: 1.0,
+      shadowOffset: Offset.zero,
+      smallShadowOffset: Offset.zero,
+      cardShadow: [
+        BoxShadow(
+          color: shadow,
+          blurRadius: 36,
+          spreadRadius: -12,
+          offset: const Offset(0, 18),
+        ),
+      ],
+      buttonShadow: [
+        BoxShadow(
+          color: normalizedAccent.withValues(alpha: dark ? 0.36 : 0.28),
+          blurRadius: 28,
+          spreadRadius: -8,
+          offset: const Offset(0, 12),
+        ),
+      ],
+      navShadow: [
+        BoxShadow(
+          color: shadow,
+          blurRadius: 32,
+          offset: const Offset(0, 14),
+          spreadRadius: -6,
+        ),
+      ],
+      useBlur: true,
+      useGradients: true,
+      useAtmosphere: true,
+      blurSigma: 28,
+      bentoLayout: false,
+      pressMovesIntoShadow: false,
+      chartBarOutlineWidth: 0,
+      chartBarRadius: 8,
+    );
+  }
+
+  static SpendSkin _buildClaymorphism({
+    required bool dark,
+    required Color accent,
+    required AppFontMode font,
+  }) {
+    final normalizedAccent = AppColors.normalizeAccent(accent);
+    // Candy-pastel accent tuned for matte 3D clay surfaces.
+    final primary = Color.lerp(
+      normalizedAccent,
+      Colors.white,
+      dark ? 0.08 : 0.22,
+    )!;
+    final secondary = Color.lerp(
+      AppColors.accentSecondary(normalizedAccent),
+      Colors.white,
+      dark ? 0.16 : 0.36,
+    )!;
+
+    final bodyFamily = switch (font) {
+      AppFontMode.dmSans => 'BricolageGrotesque',
+      AppFontMode.serif => 'InstrumentSerif',
+      AppFontMode.mono => 'monospace',
+    };
+    final displayFamily = switch (font) {
+      AppFontMode.mono => 'monospace',
+      AppFontMode.serif => 'InstrumentSerif',
+      AppFontMode.dmSans => 'BricolageGrotesque',
+    };
+
+    final highlight = dark
+        ? Colors.white.withValues(alpha: 0.06)
+        : Colors.white.withValues(alpha: 0.72);
+    final drop = dark
+        ? Colors.black.withValues(alpha: 0.46)
+        : const Color(0xFF735FA8).withValues(alpha: 0.24);
+
+    return SpendSkin(
+      id: AppSkinId.claymorphism,
+      dark: dark,
+      canvas: dark ? const Color(0xFF19162D) : const Color(0xFFECE4FA),
+      surface: dark ? const Color(0xFF282344) : const Color(0xFFF6F0FF),
+      surfaceAlt: dark ? const Color(0xFF332D56) : const Color(0xFFE3D8F7),
+      ink: dark ? const Color(0xFFF4EFFF) : const Color(0xFF2B2242),
+      muted: dark ? const Color(0xFFB5ABD1) : const Color(0xFF6F658B),
+      border: dark ? const Color(0x18FFFFFF) : const Color(0x88FFFFFF),
+      primary: primary,
+      primarySecondary: secondary,
+      onPrimary: const Color(0xFF1F1836),
+      danger: const Color(0xFFFF7A90),
+      positive: const Color(0xFF3FCB8E),
+      warning: const Color(0xFFFFC857),
+      info: const Color(0xFF6EC5FF),
+      shadowColor: drop,
+      bentoPalette: const [],
+      bentoInk: neoInk,
+      displayFont: displayFamily,
+      bodyFont: bodyFamily,
+      displayWeight: FontWeight.w700,
+      headingWeight: FontWeight.w700,
+      bodyWeight: FontWeight.w500,
+      labelWeight: FontWeight.w600,
+      cardRadius: 30,
+      heroRadius: 36,
+      tileRadius: 24,
+      buttonRadius: 24,
+      inputRadius: 20,
+      pillRadius: 99,
+      sheetRadius: 38,
+      dialogRadius: 32,
+      borderWidth: 0.8,
+      thinBorderWidth: 0.8,
+      shadowOffset: const Offset(0, 12),
+      smallShadowOffset: const Offset(0, 5),
+      cardShadow: [
+        BoxShadow(
+          color: highlight,
+          offset: const Offset(-4, -4),
+          blurRadius: 12,
+        ),
+        BoxShadow(
+          color: drop,
+          offset: const Offset(0, 12),
+          blurRadius: 24,
+          spreadRadius: -4,
+        ),
+      ],
+      buttonShadow: [
+        BoxShadow(
+          color: highlight,
+          offset: const Offset(-3, -3),
+          blurRadius: 8,
+        ),
+        BoxShadow(
+          color: primary.withValues(alpha: dark ? 0.30 : 0.36),
+          offset: const Offset(0, 10),
+          blurRadius: 20,
+          spreadRadius: -4,
+        ),
+      ],
+      navShadow: [
+        BoxShadow(
+          color: highlight,
+          offset: const Offset(-3, -3),
+          blurRadius: 10,
+        ),
+        BoxShadow(
+          color: drop,
+          offset: const Offset(0, 14),
+          blurRadius: 26,
+          spreadRadius: -4,
+        ),
+      ],
+      useBlur: false,
+      useGradients: true,
+      useAtmosphere: true,
+      blurSigma: 0,
+      bentoLayout: false,
+      pressMovesIntoShadow: false,
+      chartBarOutlineWidth: 0,
+      chartBarRadius: 10,
     );
   }
 }

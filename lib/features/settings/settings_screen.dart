@@ -22,8 +22,10 @@ import '../../core/widgets/app_card.dart';
 import '../../core/widgets/app_icons.dart';
 import '../../core/widgets/app_pill.dart';
 import '../../core/widgets/app_toggle.dart';
+import '../../core/widgets/clay_surface.dart';
 import '../../core/widgets/common.dart';
 import '../../core/widgets/field_label.dart';
+import '../../core/widgets/glass_blur.dart';
 import '../../core/widgets/pressable.dart';
 import '../../core/widgets/profile_avatar.dart';
 import '../../core/widgets/section_caption.dart';
@@ -216,25 +218,44 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   if (!settings.mixAndMatchSkins) ...[
-                    Row(
-                      children: [
-                        for (var i = 0; i < AppSkinId.values.length; i++) ...[
-                          if (i > 0) const SizedBox(width: 10),
-                          Expanded(
-                            child: _SkinOptionTile(
-                              skin: AppSkinId.values[i],
-                              selected: settings.skin == AppSkinId.values[i],
-                              onTap: () {
-                                Haptics.medium();
-                                ref
-                                    .read(settingsProvider.notifier)
-                                    .patch(skin: AppSkinId.values[i]);
-                              },
-                            ),
-                          ),
-                        ],
-                      ],
-                    ),
+                    for (
+                      var row = 0;
+                      row < AppSkinId.values.length;
+                      row += 2
+                    ) ...[
+                      if (row > 0) const SizedBox(height: 8),
+                      IntrinsicHeight(
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            for (var col = 0; col < 2; col++) ...[
+                              if (col > 0) const SizedBox(width: 8),
+                              Expanded(
+                                child: row + col < AppSkinId.values.length
+                                    ? _SkinOptionTile(
+                                        skin: AppSkinId.values[row + col],
+                                        selected:
+                                            settings.skin ==
+                                            AppSkinId.values[row + col],
+                                        onTap: () {
+                                          Haptics.medium();
+                                          ref
+                                              .read(
+                                                settingsProvider.notifier,
+                                              )
+                                              .patch(
+                                                skin:
+                                                    AppSkinId.values[row + col],
+                                              );
+                                        },
+                                      )
+                                    : const SizedBox.shrink(),
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
+                    ],
                     const SizedBox(height: 14),
                   ],
                   Row(
@@ -361,7 +382,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 options: [
                   SegmentedOption(
                     AppFontMode.dmSans,
-                    settings.effectiveSkin == AppSkinId.neobrutalism
+                    settings.effectiveSkin == AppSkinId.neobrutalism ||
+                            settings.effectiveSkin == AppSkinId.claymorphism
                         ? 'Bricolage'
                         : 'DM Sans',
                   ),
@@ -2038,83 +2060,124 @@ class _SkinOptionTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.spend;
     final s = context.skin;
-    final bg = selected
-        ? (s.isNeobrutalism ? s.primary : c.ac.withValues(alpha: 0.14))
-        : c.c2;
-    final titleColor = selected && s.isNeobrutalism ? s.bentoInk : c.tx;
-    final subColor = selected && s.isNeobrutalism
-        ? s.bentoInk.withValues(alpha: 0.78)
+    final titleColor = selected && (s.isNeobrutalism || s.isClay)
+        ? s.onPrimary
+        : c.tx;
+    final subColor = selected && (s.isNeobrutalism || s.isClay)
+        ? s.onPrimary.withValues(alpha: 0.75)
         : c.mu;
 
-    return Pressable(
-      onTap: onTap,
-      child: Container(
+    final inner = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    for (var i = 0; i < skin.previewColors.length; i++)
+                      Container(
+                        width: 12,
+                        height: 12,
+                        margin: EdgeInsets.only(right: i < 3 ? 4 : 0),
+                        decoration: BoxDecoration(
+                          color: skin.previewColors[i],
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: s.isNeobrutalism ? s.border : c.ln,
+                            width: s.isNeobrutalism ? 1.5 : 0.75,
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+            if (selected) ...[
+              const SizedBox(width: 4),
+              SpendIcon(
+                'check',
+                size: 14,
+                color: s.isNeobrutalism || s.isClay ? s.onPrimary : c.ac,
+              ),
+            ],
+          ],
+        ),
+        const SizedBox(height: 10),
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.centerLeft,
+          child: Text(
+            skin.label,
+            maxLines: 1,
+            style: AppTypography.sans(
+              size: 13,
+              color: titleColor,
+              weight: FontWeight.w700,
+            ),
+          ),
+        ),
+        const SizedBox(height: 2),
+        Text(
+          skin.subtitle,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style: AppTypography.sans(
+            size: 10,
+            color: subColor,
+            height: 1.25,
+          ),
+        ),
+      ],
+    );
+
+    final Widget tile;
+    if (s.isClay) {
+      tile = ClaySurface(
+        borderRadius: BorderRadius.circular(s.tileRadius),
+        padding: const EdgeInsets.all(12),
+        depth: selected ? 0.88 : 0.65,
+        color: selected ? s.primary : c.c2,
+        gradient: selected ? c.accentGradient : null,
+        child: inner,
+      );
+    } else if (s.isGlass) {
+      tile = GlassSurface(
+        borderRadius: BorderRadius.circular(s.tileRadius),
+        padding: const EdgeInsets.all(12),
+        tint: selected
+            ? c.ac.withValues(alpha: c.dark ? 0.24 : 0.22)
+            : c.c2,
+        showTopGlint: selected,
+        borderWidth: selected ? 1.35 : 1.0,
+        child: inner,
+      );
+    } else {
+      final bg = selected
+          ? (s.isNeobrutalism ? s.primary : c.ac.withValues(alpha: 0.14))
+          : c.c2;
+      tile = Container(
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
           color: bg,
           borderRadius: BorderRadius.circular(s.tileRadius),
           border: Border.all(
-            color: s.isNeobrutalism
-                ? s.border
-                : (selected ? c.ac : c.ln),
+            color: s.isNeobrutalism ? s.border : (selected ? c.ac : c.ln),
             width: s.isNeobrutalism ? s.thinBorderWidth : (selected ? 1.5 : 1),
           ),
           boxShadow: s.isNeobrutalism && selected
               ? s.hardShadow(offset: const Offset(3, 3))
               : null,
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                for (var i = 0; i < skin.previewColors.length; i++)
-                  Container(
-                    width: 12,
-                    height: 12,
-                    margin: EdgeInsets.only(right: i < 3 ? 4 : 0),
-                    decoration: BoxDecoration(
-                      color: skin.previewColors[i],
-                      shape: BoxShape.circle,
-                      border: Border.all(
-                        color: s.isNeobrutalism ? s.border : c.ln,
-                        width: s.isNeobrutalism ? 1.5 : 0.75,
-                      ),
-                    ),
-                  ),
-                const Spacer(),
-                if (selected)
-                  SpendIcon(
-                    'check',
-                    size: 14,
-                    color: s.isNeobrutalism ? s.bentoInk : c.ac,
-                  ),
-              ],
-            ),
-            const SizedBox(height: 10),
-            Text(
-              skin.label,
-              style: AppTypography.sans(
-                size: 13,
-                color: titleColor,
-                weight: FontWeight.w700,
-              ),
-            ),
-            const SizedBox(height: 2),
-            Text(
-              skin.subtitle,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: AppTypography.sans(
-                size: 10,
-                color: subColor,
-                height: 1.25,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
+        child: inner,
+      );
+    }
+
+    return Pressable(onTap: onTap, child: tile);
   }
 }
 

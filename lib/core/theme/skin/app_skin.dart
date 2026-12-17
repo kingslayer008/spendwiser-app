@@ -22,6 +22,28 @@ enum AppSkinId {
       Color(0xFFFF8FB8),
       Color(0xFF7BE0B0),
     ],
+  ),
+  glassmorphism(
+    id: 'glassmorphism',
+    label: 'Glass',
+    subtitle: 'Frosted glass, blur & aurora glow',
+    previewColors: [
+      Color(0xFF0A102B),
+      Color(0xFF6EE7FF),
+      Color(0xFFC084FC),
+      Color(0xFFFF8FD8),
+    ],
+  ),
+  claymorphism(
+    id: 'claymorphism',
+    label: 'Clay',
+    subtitle: 'Puffy pastel clay & soft depth',
+    previewColors: [
+      Color(0xFFECE5FA),
+      Color(0xFFFFB8C9),
+      Color(0xFFFFD6A5),
+      Color(0xFFB8F2E0),
+    ],
   );
 
   const AppSkinId({

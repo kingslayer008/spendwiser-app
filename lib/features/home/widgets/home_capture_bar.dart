@@ -146,6 +146,115 @@ class _CaptureBarState extends ConsumerState<_CaptureBar> {
   Widget build(BuildContext context) {
     final c = context.spend;
     final s = context.skin;
+    final row = Row(
+      children: [
+        Expanded(
+          child: TextField(
+            controller: _controller,
+            textAlignVertical: TextAlignVertical.center,
+            style: AppTypography.sans(size: 14, color: c.tx),
+            textInputAction: TextInputAction.done,
+            onSubmitted: (_) => _submit(),
+            decoration: InputDecoration(
+              isDense: true,
+              contentPadding: EdgeInsets.zero,
+              border: InputBorder.none,
+              hintText: 'Type “chai 40” or “uber 280”…',
+              hintStyle: AppTypography.sans(size: 14, color: c.mu),
+            ),
+          ),
+        ),
+        const SizedBox(width: 8),
+        _RoundIconButton(icon: 'mic', onTap: () => _showVoice(context)),
+        const SizedBox(width: 8),
+        _RoundIconButton(icon: 'scan', onTap: () => _showScan(context)),
+        const SizedBox(width: 8),
+        Pressable(
+          onTap: _submit,
+          scale: 0.92,
+          child: s.isClay
+              ? SizedBox(
+                  width: 38,
+                  height: 38,
+                  child: ClaySurface(
+                    borderRadius: BorderRadius.circular(14),
+                    depth: 0.65,
+                    color: c.ac,
+                    gradient: c.accentGradient,
+                    child: Center(
+                      child: Text(
+                        '↵',
+                        style: AppTypography.sans(
+                          size: 18,
+                          color: c.aci,
+                          weight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  ),
+                )
+              : Container(
+                  width: 38,
+                  height: 38,
+                  decoration: BoxDecoration(
+                    color: s.useGradients ? null : c.ac,
+                    gradient: s.useGradients ? c.accentGradient : null,
+                    borderRadius: BorderRadius.circular(13),
+                    border: s.isNeobrutalism
+                        ? Border.all(color: s.border, width: s.thinBorderWidth)
+                        : (s.isGlass
+                              ? Border.all(
+                                  color: Colors.white.withValues(
+                                    alpha: c.dark ? 0.36 : 0.72,
+                                  ),
+                                )
+                              : null),
+                  ),
+                  alignment: Alignment.center,
+                  child: Text(
+                    '↵',
+                    style: AppTypography.sans(
+                      size: 18,
+                      color: c.aci,
+                      weight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+        ),
+      ],
+    );
+
+    if (s.isClay) {
+      return Padding(
+        padding: const EdgeInsets.only(top: 16),
+        child: SizedBox(
+          height: 52,
+          child: ClaySurface(
+            borderRadius: BorderRadius.circular(24),
+            depth: 0.80,
+            padding: const EdgeInsets.only(left: 16, right: 7),
+            child: row,
+          ),
+        ),
+      );
+    }
+
+    if (s.isGlass) {
+      return Padding(
+        padding: const EdgeInsets.only(top: 16),
+        child: SizedBox(
+          height: 52,
+          child: GlassSurface(
+            borderRadius: BorderRadius.circular(22),
+            padding: const EdgeInsets.only(left: 16, right: 7),
+            shadows: s.cardShadow,
+            showTopGlint: false,
+            child: row,
+          ),
+        ),
+      );
+    }
+
     return Container(
       height: 50,
       margin: const EdgeInsets.only(top: 16),
@@ -161,58 +270,7 @@ class _CaptureBarState extends ConsumerState<_CaptureBar> {
         boxShadow: s.isNeobrutalism ? s.cardShadow : null,
       ),
       alignment: Alignment.center,
-      child: Row(
-        children: [
-          Expanded(
-            child: TextField(
-              controller: _controller,
-              textAlignVertical: TextAlignVertical.center,
-              style: AppTypography.sans(size: 14, color: c.tx),
-              textInputAction: TextInputAction.done,
-              onSubmitted: (_) => _submit(),
-              decoration: InputDecoration(
-                isDense: true,
-                contentPadding: EdgeInsets.zero,
-                border: InputBorder.none,
-                hintText: 'Type “chai 40” or “uber 280”…',
-                hintStyle: AppTypography.sans(size: 14, color: c.mu),
-              ),
-            ),
-          ),
-          const SizedBox(width: 8),
-          _RoundIconButton(icon: 'mic', onTap: () => _showVoice(context)),
-          const SizedBox(width: 8),
-          _RoundIconButton(icon: 'scan', onTap: () => _showScan(context)),
-          const SizedBox(width: 8),
-          Pressable(
-            onTap: _submit,
-            scale: 0.92,
-            child: Container(
-              width: 38,
-              height: 38,
-              decoration: BoxDecoration(
-                color: c.ac,
-                borderRadius: BorderRadius.circular(13),
-                border: context.skin.isNeobrutalism
-                    ? Border.all(
-                        color: context.skin.border,
-                        width: context.skin.thinBorderWidth,
-                      )
-                    : null,
-              ),
-              alignment: Alignment.center,
-              child: Text(
-                '↵',
-                style: AppTypography.sans(
-                  size: 18,
-                  color: c.aci,
-                  weight: FontWeight.w600,
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
+      child: row,
     );
   }
 }
@@ -226,25 +284,35 @@ class _RoundIconButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.spend;
+    final s = context.skin;
+    final glyph = Center(child: SpendIcon(icon, size: 18, color: c.tx));
     return Pressable(
       onTap: onTap,
       scale: 0.92,
-      child: Container(
-        width: 38,
-        height: 38,
-        decoration: BoxDecoration(
-          color: c.c2,
-          borderRadius: BorderRadius.circular(13),
-          border: context.skin.isNeobrutalism
-              ? Border.all(
-                  color: context.skin.border,
-                  width: context.skin.thinBorderWidth,
-                )
-              : null,
-        ),
-        alignment: Alignment.center,
-        child: SpendIcon(icon, size: 18, color: c.tx),
-      ),
+      child: s.isClay
+          ? SizedBox(
+              width: 38,
+              height: 38,
+              child: ClaySurface(
+                borderRadius: BorderRadius.circular(14),
+                recessed: true,
+                depth: 0.48,
+                child: glyph,
+              ),
+            )
+          : Container(
+              width: 38,
+              height: 38,
+              decoration: BoxDecoration(
+                color: c.c2,
+                borderRadius: BorderRadius.circular(13),
+                border: s.isNeobrutalism
+                    ? Border.all(color: s.border, width: s.thinBorderWidth)
+                    : (s.isGlass ? Border.all(color: c.glassEdge) : null),
+              ),
+              alignment: Alignment.center,
+              child: SpendIcon(icon, size: 18, color: c.tx),
+            ),
     );
   }
 }
