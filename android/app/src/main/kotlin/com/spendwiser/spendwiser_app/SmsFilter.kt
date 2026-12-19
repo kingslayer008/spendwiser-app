@@ -8,6 +8,7 @@ object SmsFilter {
         "HDFC", "ICICI", "AXIS", "SBI", "KOTAK", "IDFC", "YESBNK", "YESBANK",
         "INDUS", "RBL", "FEDERAL", "CANARA", "BOB", "PNB", "UNION", "IDBI",
         "CITI", "HSBC", "SCB", "DBS", "AUBANK", "AMEX", "BAJAJ", "TATA", "PAYTM",
+        "PLUXEE",
     )
 
     private val otp = Regex(

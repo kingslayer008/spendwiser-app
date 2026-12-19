@@ -118,9 +118,22 @@ class ClaySurface extends StatelessWidget {
                   color: dark
                       ? Colors.black.withValues(alpha: 0.46)
                       : const Color(0xFF735FA8).withValues(alpha: 0.24),
-                  offset: Offset(0, 10 * depth),
+                  offset: Offset(3 * depth, 9 * depth),
                   blurRadius: 22 * depth,
                   spreadRadius: -4,
+                ),
+                // A tight contact shadow anchors the softer ambient shadow.
+                BoxShadow(
+                  color: dark ? const Color(0x52000000) : const Color(0x26917ABD),
+                  offset: Offset(1 * depth, 3 * depth),
+                  blurRadius: 5 * depth,
+                  spreadRadius: -1,
+                ),
+                BoxShadow(
+                  color: Colors.white.withValues(alpha: dark ? 0.055 : 0.68),
+                  offset: Offset(-3 * depth, -4 * depth),
+                  blurRadius: 9 * depth,
+                  spreadRadius: -2,
                 ),
               ]);
 

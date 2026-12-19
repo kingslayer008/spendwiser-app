@@ -74,7 +74,7 @@ class AppCard extends StatelessWidget {
         child: child,
       );
       content = CustomPaint(
-        painter: DashedRoundedBorderPainter(
+        foregroundPainter: DashedRoundedBorderPainter(
           color: s.isNeobrutalism
               ? s.border
               : (s.isGlass ? c.glassEdge : c.mu.withValues(alpha: 0.55)),
@@ -224,6 +224,7 @@ class GlowCard extends StatelessWidget {
         child: ClaySurface(
           borderRadius: borderRadius,
           depth: 1.15,
+          clip: true,
           child: Stack(
             children: [
               Positioned.fill(

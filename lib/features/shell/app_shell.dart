@@ -361,7 +361,7 @@ class _AppShellState extends ConsumerState<AppShell>
                   onHorizontalDragEnd: _onSwipeEnd,
                   onHorizontalDragCancel: _resetSwipe,
                   child: PageTransitionSwitcher(
-                    duration: const Duration(milliseconds: 460),
+                    duration: const Duration(milliseconds: 300),
                     reverse: _transitionReverse,
                     layoutBuilder: (entries) =>
                         Stack(fit: StackFit.expand, children: entries),
@@ -613,7 +613,7 @@ class _BottomNavBar extends StatelessWidget {
     final c = context.spend;
     final s = context.skin;
     final totalItems = left.length + 1 + right.length;
-    final compact = totalItems > 5;
+    final compact = totalItems > 5 || MediaQuery.sizeOf(context).width / totalItems < 70;
     final selectedIndex = allOpen ? null : _selectionIndex(current);
     final navRadius = s.isNeobrutalism
         ? 18.0

@@ -99,16 +99,16 @@ class GlassSurface extends StatelessWidget {
       // much unfiltered aurora through, hurting legibility and the frosted
       // feel. Composite it over a soft frosted base instead.
       final frostBase = dark
-          ? const Color(0xC20D1638)
-          : const Color(0xD9FFFFFF);
+          ? const Color(0xAB101A39)
+          : const Color(0xBFFFFFFF);
       final effectiveTint = tint != null
           ? Color.alphaBlend(tint!, frostBase)
           : frostBase;
-      final highlightAlpha = dark ? 0.14 : 0.44;
+      final highlightAlpha = dark ? 0.16 : 0.64;
       fillGradient = LinearGradient(
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
-        stops: const [0, 0.55, 1],
+        stops: const [0, 0.36, 0.78, 1],
         colors: [
           Color.alphaBlend(
             Colors.white.withValues(alpha: highlightAlpha),
@@ -116,7 +116,11 @@ class GlassSurface extends StatelessWidget {
           ),
           effectiveTint,
           Color.alphaBlend(
-            Colors.black.withValues(alpha: dark ? 0.10 : 0.03),
+            const Color(0xFF756ACF).withValues(alpha: dark ? 0.09 : 0.055),
+            effectiveTint,
+          ),
+          Color.alphaBlend(
+            const Color(0xFFACEAFF).withValues(alpha: dark ? 0.12 : 0.19),
             effectiveTint,
           ),
         ],

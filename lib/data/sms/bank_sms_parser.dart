@@ -55,6 +55,7 @@ abstract final class BankSmsParser {
     'BAJAJ',
     'TATA',
     'PAYTM',
+    'PLUXEE',
   ];
 
   static const _merchantCategories = <String, String>{

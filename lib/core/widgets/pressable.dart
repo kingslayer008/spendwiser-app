@@ -55,7 +55,15 @@ class _PressableState extends State<Pressable> {
           )
         : AnimatedScale(
             scale: _pressed ? effectiveScale : 1,
-            duration: Duration(milliseconds: s.isClay ? 140 : 110),
+            duration: Duration(
+              milliseconds: MediaQuery.disableAnimationsOf(context)
+                  ? 0
+                  : _pressed
+                  ? 70
+                  : s.isClay
+                  ? 165
+                  : 115,
+            ),
             curve: s.isClay
                 ? (_pressed ? Curves.easeOut : Curves.easeOutBack)
                 : Curves.easeOut,

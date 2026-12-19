@@ -235,4 +235,88 @@ void main() {
       );
     });
   });
+
+  group('Pluxee wallet alerts', () {
+    test('parses a Pluxee Meal wallet spend from AD-PLUXEE', () {
+      final parsed = BankSmsParser.parse(
+        message(
+          'AD-PLUXEE',
+          'Rs. 40.00 spent from Pluxee  Meal wallet, card no.xx1234 on '
+              '17-08-2026 16:03:14 at NEW SHAKTHI  . Avl bal Rs.24342.81. '
+              'Not you call 18002161234',
+        ),
+      );
+
+      expect(parsed, isNotNull);
+      expect(parsed!.amount, 40);
+      expect(parsed.isIncome, false);
+      expect(parsed.merchant, 'New Shakthi');
+      expect(parsed.last4, '1234');
+      expect(parsed.date, DateTime(2026, 8, 17, 12));
+      expect(parsed.confidence, greaterThanOrEqualTo(0.8));
+    });
+
+    test('parses a Pluxee Benefits wallet spend with commas and DLT suffix',
+        () {
+      final parsed = BankSmsParser.parse(
+        message(
+          'VM-PLUXEE-S',
+          'Rs.1,250.50 spent from Pluxee Benefits wallet, card no.xx5678 on '
+              '05-11-2026 09:15:00 at CULT FIT . Avl bal Rs.5,340.00. '
+              'Not you call 18002161234',
+        ),
+      );
+
+      expect(parsed, isNotNull);
+      expect(parsed!.amount, 1250.5);
+      expect(parsed.isIncome, false);
+      expect(parsed.merchant, 'Cult Fit');
+      expect(parsed.last4, '5678');
+      expect(parsed.date, DateTime(2026, 11, 5, 12));
+      expect(parsed.category, 'Personal');
+    });
+
+    test('rejects Pluxee OTP messages', () {
+      expect(
+        BankSmsParser.parse(
+          message(
+            'AD-PLUXEE',
+            '123456 is your OTP for a Pluxee transaction of Rs.40.00. '
+                'Do not share it with anyone.',
+          ),
+        ),
+        isNull,
+      );
+    });
+
+    test('rejects Pluxee promotional and balance messages', () {
+      expect(
+        BankSmsParser.parse(
+          message(
+            'AD-PLUXEE',
+            'Get 10% cashback on your next Pluxee Meal wallet spend of '
+                'Rs. 500 at SWIGGY. Offer valid till 30-11-26.',
+          ),
+        ),
+        isNull,
+      );
+      expect(
+        BankSmsParser.parse(
+          message(
+            'AD-PLUXEE',
+            'Your Pluxee Meal wallet balance is Rs.24342.81.',
+          ),
+        ),
+        isNull,
+      );
+    });
+
+    test('recognises Pluxee DLT sender variants', () {
+      expect(BankSmsParser.isBankSender('AD-PLUXEE'), isTrue);
+      expect(BankSmsParser.isBankSender('VM-PLUXEE-S'), isTrue);
+      expect(BankSmsParser.isBankSender('JD-PLUXEE-T'), isTrue);
+      expect(BankSmsParser.isBankSender('PLUXEE'), isTrue);
+      expect(BankSmsParser.isBankSender('AX-PLUXEE'), isTrue);
+    });
+  });
 }

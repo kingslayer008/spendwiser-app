@@ -11,6 +11,12 @@ import 'clay_surface.dart';
 import 'glass_blur.dart';
 import 'money_text.dart';
 
+double _gutter(double width) => width < 360
+    ? 12
+    : width < 600
+    ? 20
+    : 32;
+
 class ScreenScroll extends StatelessWidget {
   const ScreenScroll({
     super.key,
@@ -33,22 +39,38 @@ class ScreenScroll extends StatelessWidget {
     return SafeArea(
       top: true,
       bottom: false,
-      child: SingleChildScrollView(
-        controller: controller,
-        physics: const BouncingScrollPhysics(
-          parent: AlwaysScrollableScrollPhysics(),
-        ),
-        padding: padding ?? EdgeInsets.fromLTRB(20, top, 20, bottom),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: children,
-        ),
+      child: LayoutBuilder(
+        builder: (context, bounds) {
+          final gutter = _gutter(bounds.maxWidth);
+          final inset = ((bounds.maxWidth - 760) / 2).clamp(
+            gutter,
+            double.infinity,
+          );
+          return SingleChildScrollView(
+            controller: controller,
+            physics: const BouncingScrollPhysics(
+              parent: AlwaysScrollableScrollPhysics(),
+            ),
+            padding:
+                padding ??
+                EdgeInsets.fromLTRB(
+                  inset,
+                  media.size.height < 500 ? 12 : top,
+                  inset,
+                  bottom,
+                ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: children,
+            ),
+          );
+        },
       ),
     );
   }
 }
 
-/// Horizontal, edge-to-edge pill / card strip. Children are padded 20px while
+/// Horizontal, edge-to-edge pill / card strip. Children align with the page while
 /// the strip itself bleeds through the screen gutter.
 class BleedRow extends StatelessWidget {
   const BleedRow({
@@ -56,23 +78,26 @@ class BleedRow extends StatelessWidget {
     required this.children,
     this.height,
     this.spacing = 8,
-    this.padding = const EdgeInsets.symmetric(horizontal: 20),
+    this.padding,
     this.alignment = CrossAxisAlignment.center,
   });
 
   final List<Widget> children;
   final double? height;
   final double spacing;
-  final EdgeInsets padding;
+  final EdgeInsets? padding;
   final CrossAxisAlignment alignment;
 
   @override
   Widget build(BuildContext context) {
-    final width = MediaQuery.sizeOf(context).width;
+    final gutter = _gutter(
+      MediaQuery.sizeOf(context).width -
+          MediaQuery.paddingOf(context).horizontal,
+    );
     final row = SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       physics: const BouncingScrollPhysics(),
-      padding: padding,
+      padding: padding ?? EdgeInsets.symmetric(horizontal: gutter),
       child: Row(
         crossAxisAlignment: alignment,
         children: [
@@ -85,6 +110,7 @@ class BleedRow extends StatelessWidget {
     );
     return LayoutBuilder(
       builder: (context, constraints) {
+        final width = constraints.maxWidth + 2 * gutter;
         final effectiveHeight = height ?? 44.0;
         return SizedBox(
           height: effectiveHeight,
@@ -95,7 +121,7 @@ class BleedRow extends StatelessWidget {
             minHeight: effectiveHeight,
             maxHeight: effectiveHeight,
             child: Transform.translate(
-              offset: const Offset(-20, 0),
+              offset: Offset(-gutter, 0),
               child: SizedBox(
                 width: width,
                 height: effectiveHeight,
@@ -312,7 +338,9 @@ class MetricTile extends StatelessWidget {
       padding: padding,
       decoration: BoxDecoration(
         color: backgroundColor ?? c.c1,
-        borderRadius: BorderRadius.circular(s.isNeobrutalism ? s.tileRadius : 18),
+        borderRadius: BorderRadius.circular(
+          s.isNeobrutalism ? s.tileRadius : 18,
+        ),
         border: Border.all(
           color: s.isNeobrutalism ? s.border : c.ln,
           width: s.isNeobrutalism ? s.borderWidth : 1,
@@ -344,6 +372,18 @@ class MetricGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final minWidth =
+        136 * (MediaQuery.textScalerOf(context).scale(14) / 14).clamp(1.0, 2.0);
+    return LayoutBuilder(
+      builder: (context, bounds) {
+        final capacity = ((bounds.maxWidth + spacing) / (minWidth + spacing))
+            .floor();
+        return _rows(capacity.clamp(1, columns));
+      },
+    );
+  }
+
+  Widget _rows(int columns) {
     final rows = <Widget>[];
     for (var i = 0; i < children.length; i += columns) {
       final row = <Widget>[];
